@@ -1,0 +1,477 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Copy,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Phone,
+  Search,
+  Share2,
+  X,
+} from 'lucide-react';
+import {
+  BannerItem,
+  COURSES,
+  CourseArea,
+  CourseItem,
+  FAI_INSTITUTIONAL,
+  VideoItem,
+  WHATSAPP_DEPARTMENTS,
+  buildWhatsappUrl,
+} from '../data/faiData';
+import {
+  FaiLogoMark,
+  TikTokGlyph,
+  VideoThumbnailArtwork,
+  WhatsAppGlyph,
+  YouTubeGlyph,
+} from './OrganicArtwork';
+
+interface SheetShellProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  maxWidth?: string;
+  children: React.ReactNode;
+}
+
+const SheetShell: React.FC<SheetShellProps> = ({
+  open,
+  onClose,
+  title,
+  subtitle,
+  maxWidth = 'max-w-[430px]',
+  children,
+}) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#063A38]/55 backdrop-blur-xs"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#F2F6F6] soft-card-shadow ${maxWidth}`}
+      >
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[#0D827D]/25" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#0D827D]/10">
+          <div className="min-w-0">
+            <h3 className="font-display text-[22px] font-bold leading-tight text-[#0A2625]">
+              {title}
+            </h3>
+            {subtitle && (
+              <p className="mt-0.5 text-[12.5px] text-[#4E6766]">{subtitle}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAFCFC] text-[#07524F] soft-btn-shadow transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+/* ---------------- Courses Modal ---------------- */
+export const CoursesModal: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => {
+  const [area, setArea] = useState<CourseArea>('Todos');
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<CourseItem | null>(null);
+
+  const areas: CourseArea[] = ['Todos', 'Saúde', 'Engenharia', 'Direito & Negócios'];
+
+  const filtered = COURSES.filter((course) => {
+    const matchArea = area === 'Todos' || course.area === area;
+    const matchQuery =
+      query.trim() === '' ||
+      course.name.toLowerCase().includes(query.toLowerCase()) ||
+      course.description.toLowerCase().includes(query.toLowerCase());
+    return matchArea && matchQuery;
+  });
+
+  return (
+    <SheetShell
+      open={open}
+      onClose={() => {
+        setSelected(null);
+        onClose();
+      }}
+      title="Cursos de Graduação"
+      subtitle="16 formações reconhecidas na Faculdade Irecê · Nota 4 no MEC"
+    >
+      <div className="space-y-4">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4E6766]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar curso (ex: Direito, Odontologia...)"
+            className="w-full rounded-full bg-[#FAFCFC] py-2.5 pl-10 pr-4 text-[13px] text-[#0A2625] placeholder:text-[#4E6766]/80 border border-[#0D827D]/15 focus:border-[#0D827D] focus:outline-none"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {areas.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setArea(item)}
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                area === item
+                  ? 'fai-teal-gradient text-[#FAFCFC]'
+                  : 'bg-[#FAFCFC] text-[#4E6766] hover:text-[#0A2625] border border-[#0D827D]/12'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        {selected ? (
+          <div className="space-y-4 rounded-[22px] bg-[#FAFCFC] p-5 soft-card-shadow">
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              className="text-[12px] font-medium text-[#4E6766] hover:text-[#0D827D] underline-offset-4 hover:underline"
+            >
+              ← Voltar à lista de cursos
+            </button>
+            <div>
+              <p className="text-[12px] text-[#4E6766]">
+                {selected.area} · {selected.degree} · {selected.modality}
+              </p>
+              <h4 className="mt-1 font-display text-[24px] font-bold text-[#0A2625]">
+                {selected.name}
+              </h4>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-[#2D4746]">
+                {selected.description}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#0D827D]/10 pt-3 text-[12.5px] text-[#4E6766]">
+              <span>Duração: <strong className="text-[#0A2625]">{selected.duration}</strong></span>
+              <span>Turno: <strong className="text-[#0A2625]">{selected.shift}</strong></span>
+            </div>
+            <a
+              href={buildWhatsappUrl(
+                FAI_INSTITUTIONAL.whatsappMain,
+                `Olá! Gostaria de saber mais sobre o curso de ${selected.name} na Faculdade Irecê.`
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+            >
+              <WhatsAppGlyph className="w-4 h-4 text-[#EE6E45]" />
+              <span>Quero saber mais sobre {selected.name}</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {filtered.map((course) => (
+              <button
+                key={course.id}
+                type="button"
+                onClick={() => setSelected(course)}
+                className="group flex w-full items-center justify-between gap-3 rounded-[18px] bg-[#FAFCFC] px-4 py-3.5 text-left soft-btn-shadow transition-transform hover:-translate-y-0.5"
+              >
+                <div className="min-w-0">
+                  <p className="text-[14.5px] font-semibold text-[#0A2625] truncate">
+                    {course.name}
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-[#4E6766] truncate">
+                    {course.area} · {course.duration} · {course.shift}
+                  </p>
+                </div>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E4F0EF] text-[#07524F] transition-colors group-hover:bg-[#EE6E45] group-hover:text-white">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </button>
+            ))}
+            {filtered.length === 0 && (
+              <p className="py-6 text-center text-[13px] text-[#4E6766]">
+                Nenhum curso encontrado para &ldquo;{query}&rdquo;.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </SheetShell>
+  );
+};
+
+/* ---------------- WhatsApp Modal ---------------- */
+export const WhatsappModal: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => (
+  <SheetShell
+    open={open}
+    onClose={onClose}
+    title="Fale pelo WhatsApp"
+    subtitle="Escolha o setor da Faculdade Irecê para iniciar a conversa"
+  >
+    <div className="space-y-2.5">
+      {WHATSAPP_DEPARTMENTS.map((dept) => (
+        <a
+          key={dept.id}
+          href={buildWhatsappUrl(dept.phone, dept.message)}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-3.5 rounded-[20px] bg-[#FAFCFC] p-4 soft-btn-shadow transition-transform hover:-translate-y-0.5"
+        >
+          <span className="fai-teal-gradient flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[#FAFCFC] transition-transform group-hover:scale-105">
+            <WhatsAppGlyph className="w-5 h-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-semibold text-[#0A2625] truncate">{dept.name}</p>
+            <p className="text-[12px] text-[#4E6766] truncate">{dept.subtitle}</p>
+          </div>
+          <ArrowRight className="w-4 h-4 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0D827D]" />
+        </a>
+      ))}
+
+      <div className="mt-4 flex items-center justify-between rounded-[18px] bg-[#E2EEED] px-4 py-3 text-[12px] text-[#4E6766]">
+        <span className="flex items-center gap-2">
+          <Clock className="w-3.5 h-3.5 text-[#0D827D]" />
+          {FAI_INSTITUTIONAL.hours}
+        </span>
+      </div>
+    </div>
+  </SheetShell>
+);
+
+/* ---------------- About & Share Modal ---------------- */
+export const AboutModal: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <SheetShell
+      open={open}
+      onClose={onClose}
+      title="Sobre a Faculdade Irecê"
+      subtitle="Referência em ensino superior no centro-norte baiano"
+    >
+      <div className="space-y-4">
+        <div className="fai-teal-gradient rounded-[22px] p-5 text-[#FAFCFC]">
+          <div className="flex items-center gap-3">
+            <FaiLogoMark className="w-9 h-9" />
+            <div>
+              <h4 className="font-display text-[20px] font-bold">Faculdade Irecê — FAI</h4>
+              <p className="text-[12px] text-[#DCF2F0]">Nota 4 no MEC · 16 cursos de graduação</p>
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-[#EAF7F6]">
+            A FAI conecta teoria, prática em clínicas-escola e laboratórios modernos para formar
+            profissionais preparados para o desenvolvimento regional de Irecê e da Bahia.
+          </p>
+        </div>
+
+        <div className="space-y-2.5 rounded-[20px] bg-[#FAFCFC] p-4 soft-btn-shadow text-[13px] text-[#0A2625]">
+          <div className="flex items-start gap-3">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EE6E45]" />
+            <span>{FAI_INSTITUTIONAL.address}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Phone className="h-4 w-4 shrink-0 text-[#EE6E45]" />
+            <span>{FAI_INSTITUTIONAL.phone}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Mail className="h-4 w-4 shrink-0 text-[#EE6E45]" />
+            <span className="truncate">{FAI_INSTITUTIONAL.email}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="flex items-center justify-center gap-2 rounded-full bg-[#FAFCFC] px-4 py-2.5 text-[12.5px] font-semibold text-[#0A2625] soft-btn-shadow transition-colors hover:bg-[#E4F0EF]"
+          >
+            {copied ? (
+              <>
+                <Check className="w-4 h-4 text-[#0D827D]" />
+                <span>Link copiado</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4 text-[#0D827D]" />
+                <span>Copiar link</span>
+              </>
+            )}
+          </button>
+          <a
+            href={FAI_INSTITUTIONAL.website}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-center gap-2 rounded-full bg-[#EE6E45] px-4 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#D9572F]"
+          >
+            <Share2 className="w-4 h-4" />
+            <span>Visitar site</span>
+          </a>
+        </div>
+      </div>
+    </SheetShell>
+  );
+};
+
+/* ---------------- Video Preview Modal ---------------- */
+export const VideoModal: React.FC<{
+  video: VideoItem | null;
+  onClose: () => void;
+}> = ({ video, onClose }) => (
+  <SheetShell
+    open={Boolean(video)}
+    onClose={onClose}
+    title={video ? video.title : ''}
+    subtitle={video ? `${video.platform === 'shorts' ? 'YouTube Shorts' : 'TikTok'} · ${video.handle}` : ''}
+    maxWidth="max-w-[390px]"
+  >
+    {video && (
+      <div className="space-y-4">
+        <div className="relative mx-auto aspect-[9/13] w-full max-w-[270px] overflow-hidden rounded-[24px] soft-card-shadow">
+          <VideoThumbnailArtwork video={video} />
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3.5 text-white">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold">
+              {video.platform === 'shorts' ? (
+                <YouTubeGlyph className="w-4 h-4" />
+              ) : (
+                <TikTokGlyph className="w-4 h-4" />
+              )}
+              {video.platform === 'shorts' ? 'Shorts' : 'TikTok'}
+            </span>
+            <span className="text-[11.5px] font-medium tabular-nums text-white/90">
+              {video.duration}
+            </span>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+            <p className="font-display text-[20px] leading-tight font-bold">
+              {video.title}
+            </p>
+            <p className="mt-1 text-[12px] text-white/85">{video.subtitle}</p>
+            <p className="mt-2 text-[11px] text-white/75 tabular-nums">
+              {video.views} visualizações · {video.handle}
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={video.url}
+          target="_blank"
+          rel="noreferrer"
+          className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+        >
+          <span>
+            Assistir no {video.platform === 'shorts' ? 'YouTube Shorts' : 'TikTok'}
+          </span>
+          <ExternalLink className="w-4 h-4" />
+        </a>
+      </div>
+    )}
+  </SheetShell>
+);
+
+/* ---------------- Banner Detail Modal ---------------- */
+export const BannerDetailModal: React.FC<{
+  banner: BannerItem | null;
+  onClose: () => void;
+  onOpenCourses: () => void;
+}> = ({ banner, onClose, onOpenCourses }) => (
+  <SheetShell
+    open={Boolean(banner)}
+    onClose={onClose}
+    title={banner ? banner.title : ''}
+    subtitle={banner ? banner.eyebrow : ''}
+  >
+    {banner && (
+      <div className="space-y-4">
+        <p className="text-[14px] leading-relaxed text-[#2D4746]">{banner.subtitle}</p>
+        <ul className="space-y-2 rounded-[20px] bg-[#FAFCFC] p-4 soft-btn-shadow">
+          {banner.highlights.map((item) => (
+            <li key={item} className="flex items-center gap-2.5 text-[13px] text-[#0A2625]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0D827D]/14 text-[#0D827D]">
+                <Check className="w-3 h-3" strokeWidth={2.5} />
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        {banner.ctaAction === 'courses' ? (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenCourses();
+            }}
+            className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+          >
+            <span>Explorar cursos da FAI</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        ) : (
+          <a
+            href={
+              banner.ctaAction === 'whatsapp'
+                ? buildWhatsappUrl(
+                    FAI_INSTITUTIONAL.whatsappMain,
+                    banner.whatsappPreset ?? 'Olá! Gostaria de mais informações sobre a Faculdade Irecê.'
+                  )
+                : banner.ctaUrl || FAI_INSTITUTIONAL.website
+            }
+            target="_blank"
+            rel="noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#EE6E45] px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#D9572F]"
+          >
+            <WhatsAppGlyph className="w-4 h-4" />
+            <span>{banner.ctaLabel} pelo WhatsApp</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        )}
+      </div>
+    )}
+  </SheetShell>
+);

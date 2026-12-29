@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-fai-canvas: #0D827D;
+  --color-fai-canvas-deep: #064441;
+  --color-fai-paper: #FAFCFC;
+  --color-fai-teal: #0D827D;
+  --color-fai-teal-dark: #064A47;
+  --color-fai-teal-light: #16A39D;
+  --color-fai-coral: #EE6E45;
+  --color-fai-coral-dark: #D9572F;
+  --color-fai-ink: #0A2625;
+  --color-fai-muted: #4E6766;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans-body);
+    scroll-behavior: smooth;
+    background-color: #0D827D;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0D827D;
+    color: #FAFCFC;
+  }
+}
+
+.font-display {
+  font-family: var(--font-sans-body);
+  font-weight: 700;
+}
+
+.font-body {
+  font-family: var(--font-sans-body);
+}
+
+.fai-teal-gradient {
+  background-image: linear-gradient(135deg, #064744 0%, #0D827D 58%, #16A39D 100%);
+}
+
+.fai-deep-gradient {
+  background-image: linear-gradient(135deg, #043230 0%, #07514E 65%, #0B6A66 100%);
+}
+
+.fai-teal-gradient-vertical {
+  background-image: linear-gradient(180deg, #043230 0%, #064A47 58%, #0A615D 100%);
+}
+
+.fai-teal-gradient-bar {
+  background-image: linear-gradient(120deg, #032B29 0%, #064744 62%, #0A635F 100%);
+}
+
+.soft-card-shadow {
+  box-shadow: 0 14px 32px -12px rgba(2, 34, 32, 0.42), 0 3px 8px -2px rgba(2, 34, 32, 0.22);
+}
+
+.soft-btn-shadow {
+  box-shadow: 0 10px 22px -8px rgba(2, 34, 32, 0.36), 0 2px 4px rgba(2, 34, 32, 0.14);
+}
+
+.dock-shadow {
+  box-shadow: 0 18px 40px -10px rgba(2, 28, 26, 0.62);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.7; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-eq-bar {
+  transform-origin: center;
+  animation: eqPulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-eq-bar {
+    animation: none;
+  }
+}

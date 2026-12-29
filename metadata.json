@@ -1,0 +1,6 @@
+{
+  "name": "FAI Links — Faculdade Irecê",
+  "description": "Agregador de links oficial da Faculdade Irecê (FAI): cursos de graduação, vídeos Shorts e TikTok, banners institucionais, redes sociais e atendimento via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
