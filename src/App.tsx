@@ -32,6 +32,8 @@ import {
   CoursesModal,
   EmbeddedPageConfig,
   EmbeddedPageModal,
+  ShortVideoItem,
+  ShortVideoModal,
   WhatsappModal,
 } from './components/Modals';
 
@@ -47,6 +49,19 @@ const EMBEDDED_PAGES = {
     subtitle: 'Explore o campus da Faculdade Irecê',
     url: 'https://faifaculdade.github.io/faivirtual/',
     loadingLabel: 'Carregando tour virtual...',
+    maxWidth: 'max-w-[430px]',
+    virtualWidth: 960,
+    centered: true,
+  },
+  mapa: {
+    title: 'Localização — FAI',
+    subtitle: FAI_INSTITUTIONAL.address,
+    url: FAI_INSTITUTIONAL.googleMapsEmbedUrl,
+    externalUrl: FAI_INSTITUTIONAL.googleMapsUrl,
+    loadingLabel: 'Carregando mapa...',
+    externalLabel: 'Abrir no Google Maps',
+    maxWidth: 'max-w-[430px]',
+    centered: true,
   },
 } satisfies Record<string, EmbeddedPageConfig>;
 
@@ -56,6 +71,7 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [admissionOpen, setAdmissionOpen] = useState(false);
   const [embeddedPage, setEmbeddedPage] = useState<EmbeddedPageConfig | null>(null);
+  const [activeShortVideo, setActiveShortVideo] = useState<ShortVideoItem | null>(null);
   const [selectedBanner, setSelectedBanner] = useState<BannerItem | null>(null);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [videoInView, setVideoInView] = useState(false);
@@ -128,22 +144,28 @@ export default function App() {
 
               {/* Sculpted identity tab blending into the page background and curving seamlessly from the bottom-right of the banner */}
               <div className="relative -mr-4 min-w-0 flex-1">
-                {/* Concave fillet curve bridging the banner right edge down into the sculpted tab */}
+                {/* Solid concave fillet curve overlapping 1px down so no horizontal seam cuts across the join */}
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-[24px] right-0 h-[24px] w-[24px] text-[#0A706B]"
+                  className="pointer-events-none absolute -top-[23px] right-0 z-10 h-[24px] w-[24px] overflow-visible text-[#0A706B]"
                 >
-                  <path d="M24 0V24H0C13.255 24 24 13.255 24 0Z" fill="currentColor" fillOpacity="0.96" />
+                  <path d="M24 0V25H0C13.255 23.75 24 13.255 24 0Z" fill="currentColor" />
                   <path
-                    d="M24 0C24 13.255 13.255 24 0 24"
+                    d="M24 0C24 13.255 13.255 23.75 0 23.75"
                     stroke="rgba(255,255,255,0.28)"
                     strokeWidth="1.5"
                   />
                 </svg>
 
-                <div className="rounded-tl-[24px] rounded-bl-[24px] border-t-[1.5px] border-l-[1.5px] border-white/28 bg-gradient-to-b from-[#0A706B]/96 via-[#0D827D]/95 to-[#0D827D]/0 py-2.5 pl-4 pr-5 space-y-0.5">
+                {/* Border overlay stops at right-[24px] so no straight line extends underneath the concave corner */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 right-[24px] z-10 rounded-tl-[24px] rounded-bl-[24px] border-t-[1.5px] border-l-[1.5px] border-white/28"
+                />
+
+                <div className="rounded-tl-[24px] rounded-bl-[24px] bg-gradient-to-b from-[#0A706B] via-[#0D827D] via-[62%] to-[#0D827D]/0 py-2.5 pl-4 pr-5 space-y-0.5">
                   <div className="flex items-center gap-1.5">
                     <h1 className="font-display text-[20px] sm:text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-[#FFFFFF] truncate">
                       {FAI_INSTITUTIONAL.name}
@@ -383,7 +405,7 @@ export default function App() {
             </a>
 
             {/* Shorts-height YouTube Playlist Carousel */}
-            <VideosSection />
+            <VideosSection onSelectVideo={(video) => setActiveShortVideo(video)} />
 
             {/* Quiet Institutional Footer */}
             <footer className="pt-2 text-center text-[11.5px] text-[#D2EFED]">
@@ -406,9 +428,17 @@ export default function App() {
       {/* Interactive Modals / Bottom Sheets */}
       <CoursesModal open={coursesOpen} onClose={() => setCoursesOpen(false)} />
       <WhatsappModal open={whatsappOpen} onClose={() => setWhatsappOpen(false)} />
-      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <AboutModal
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        onOpenMap={() => {
+          setAboutOpen(false);
+          setEmbeddedPage(EMBEDDED_PAGES.mapa);
+        }}
+      />
       <AdmissionModal open={admissionOpen} onClose={() => setAdmissionOpen(false)} />
       <EmbeddedPageModal page={embeddedPage} onClose={() => setEmbeddedPage(null)} />
+      <ShortVideoModal video={activeShortVideo} onClose={() => setActiveShortVideo(null)} />
       <BannerDetailModal
         banner={selectedBanner}
         onClose={() => setSelectedBanner(null)}

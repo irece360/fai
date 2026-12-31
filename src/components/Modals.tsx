@@ -8,9 +8,7 @@ import {
   Copy,
   ExternalLink,
   GraduationCap,
-  Mail,
   MapPin,
-  Phone,
   Search,
   Share2,
   X,
@@ -44,6 +42,7 @@ interface SheetShellProps {
   subtitle?: string;
   headerContent?: React.ReactNode;
   maxWidth?: string;
+  overlayClassName?: string;
   shellClassName?: string;
   contentClassName?: string;
   children: React.ReactNode;
@@ -56,7 +55,8 @@ const SheetShell: React.FC<SheetShellProps> = ({
   subtitle,
   headerContent,
   maxWidth = 'max-w-[430px]',
-  shellClassName = 'max-h-[88vh]',
+  overlayClassName = 'items-end pt-4',
+  shellClassName = 'max-h-[88dvh] rounded-t-[28px]',
   contentClassName = 'overflow-y-auto px-5 py-4',
   children,
 }) => {
@@ -77,7 +77,7 @@ const SheetShell: React.FC<SheetShellProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#063A38]/55 backdrop-blur-xs"
+      className={`fixed inset-0 z-50 flex justify-center bg-[#063A38]/55 backdrop-blur-xs ${overlayClassName}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -85,19 +85,19 @@ const SheetShell: React.FC<SheetShellProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex w-full flex-col overflow-hidden rounded-t-[28px] bg-[#F2F6F6] soft-card-shadow ${shellClassName} ${maxWidth}`}
+        className={`relative flex w-full flex-col overflow-hidden bg-[#F2F6F6] soft-card-shadow ${shellClassName} ${maxWidth}`}
       >
         <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-[#0D827D]/25" aria-hidden="true" />
-        <div className="flex shrink-0 items-center justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#0D827D]/10">
+        <div className="relative z-30 flex shrink-0 items-center justify-between gap-4 border-b border-[#0D827D]/10 bg-[#F2F6F6] px-5 pt-3.5 pb-3">
           {headerContent ? (
             <div className="min-w-0 flex-1">{headerContent}</div>
           ) : (
             <div className="min-w-0">
-              <h3 className="font-display text-[22px] font-bold leading-tight text-[#0A2625]">
+              <h3 className="font-display text-[20px] sm:text-[22px] font-bold leading-tight text-[#0A2625] truncate">
                 {title}
               </h3>
               {subtitle && (
-                <p className="mt-0.5 text-[12.5px] text-[#4E6766]">{subtitle}</p>
+                <p className="mt-0.5 text-[12px] sm:text-[12.5px] text-[#4E6766] truncate">{subtitle}</p>
               )}
             </div>
           )}
@@ -427,7 +427,8 @@ export const WhatsappModal: React.FC<{
 export const AboutModal: React.FC<{
   open: boolean;
   onClose: () => void;
-}> = ({ open, onClose }) => {
+  onOpenMap?: () => void;
+}> = ({ open, onClose, onOpenMap }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopyLink = async () => {
@@ -455,32 +456,54 @@ export const AboutModal: React.FC<{
           resetKey={open ? 'about-open' : 'about-closed'}
         />
 
-        <div className="fai-teal-gradient rounded-[22px] p-5 text-[#FAFCFC]">
+        <div className="rounded-[22px] bg-[#FAFCFC] p-5 text-[#0A2625] soft-btn-shadow">
           <div className="flex items-center gap-3">
-            <FaiLogoMark className="w-9 h-9" />
+            <FaiLogoMark className="w-9 h-9 shrink-0" />
             <div>
-              <h4 className="font-display text-[20px] font-bold">Faculdade Irecê — FAI</h4>
-              <p className="text-[12px] text-[#DCF2F0]">Nota 4 no MEC · 16 cursos de graduação</p>
+              <h4 className="font-display text-[20px] font-bold text-[#0A2625]">Faculdade Irecê — FAI</h4>
+              <p className="text-[12px] text-[#4E6766]">Nota 4 no MEC · 16 cursos de graduação</p>
             </div>
           </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-[#EAF7F6]">
-            A FAI conecta teoria, prática em clínicas-escola e laboratórios modernos para formar
-            profissionais preparados para o desenvolvimento regional de Irecê e da Bahia.
+          <p className="mt-3 text-[13px] leading-relaxed text-[#2D4746]">
+            A Faculdade Irecê, FAI, é uma instituição particular de Ensino Superior com sede no município de Irecê/BA e mantida pelo Grupo Cometa de Educação.
+          </p>
+          <p className="mt-2.5 text-[13px] leading-relaxed text-[#2D4746]">
+            Nossa missão é ofertar à sociedade uma educação superior qualificada para o mundo do trabalho, pautada em princípios éticos, para a formação de profissionais críticos que possam contribuir para a transformação, desenvolvimento econômico e social da região e do país.
           </p>
         </div>
 
-        <div className="space-y-2.5 rounded-[20px] bg-[#FAFCFC] p-4 soft-btn-shadow text-[13px] text-[#0A2625]">
-          <div className="flex items-start gap-3">
+        <div className="px-1 text-[13px] text-[#0A2625]">
+          <div className="flex items-start gap-2.5">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EE6E45]" />
-            <span>{FAI_INSTITUTIONAL.address}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Phone className="h-4 w-4 shrink-0 text-[#EE6E45]" />
-            <span>{FAI_INSTITUTIONAL.phone}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Mail className="h-4 w-4 shrink-0 text-[#EE6E45]" />
-            <span className="truncate">{FAI_INSTITUTIONAL.email}</span>
+            <div className="min-w-0 flex-1 space-y-1">
+              <button
+                type="button"
+                onClick={onOpenMap}
+                className="text-left leading-snug text-[#0A2625] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] rounded-xs"
+              >
+                {FAI_INSTITUTIONAL.address}
+              </button>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold">
+                {onOpenMap && (
+                  <button
+                    type="button"
+                    onClick={onOpenMap}
+                    className="inline-flex items-center gap-1 text-[#0D827D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] rounded-xs"
+                  >
+                    <span>Ver mapa aqui</span>
+                  </button>
+                )}
+                <a
+                  href={FAI_INSTITUTIONAL.googleMapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[#EE6E45] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] rounded-xs"
+                >
+                  <span>Abrir no Google Maps</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -666,13 +689,71 @@ export const BannerDetailModal: React.FC<{
   </SheetShell>
 );
 
+/* ---------------- Embedded Short / Event Video Modal ---------------- */
+export interface ShortVideoItem {
+  videoId: string;
+  title: string;
+}
+
+export const ShortVideoModal: React.FC<{
+  video: ShortVideoItem | null;
+  onClose: () => void;
+}> = ({ video, onClose }) => {
+  const originParam =
+    typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null'
+      ? `&origin=${encodeURIComponent(window.location.origin)}`
+      : '';
+
+  return (
+    <SheetShell
+      open={Boolean(video)}
+      onClose={onClose}
+      title={video?.title ?? ''}
+      subtitle="Faculdade Irecê · YouTube"
+      maxWidth="max-w-[390px]"
+      overlayClassName="items-center p-3 sm:p-6"
+      shellClassName="max-h-[calc(100dvh-24px)] rounded-[28px]"
+      contentClassName="flex flex-col items-center gap-3 overflow-y-auto px-4 py-4"
+    >
+      {video && (
+        <>
+          <div className="relative aspect-[9/16] w-full max-w-[320px] max-h-[66dvh] overflow-hidden rounded-[20px] bg-[#042927] soft-card-shadow">
+            <iframe
+              key={video.videoId}
+              src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=0&controls=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${originParam}`}
+              title={video.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+
+          <a
+            href={`https://www.youtube.com/shorts/${video.videoId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+          >
+            <span>Abrir no YouTube</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </>
+      )}
+    </SheetShell>
+  );
+};
+
 /* ---------------- Embedded Internal Page Modal ---------------- */
 export interface EmbeddedPageConfig {
   title: string;
   subtitle: string;
   url: string;
+  externalUrl?: string;
   loadingLabel: string;
   externalLabel?: string;
+  maxWidth?: string;
+  virtualWidth?: number;
+  centered?: boolean;
 }
 
 export const EmbeddedPageModal: React.FC<{
@@ -680,10 +761,38 @@ export const EmbeddedPageModal: React.FC<{
   onClose: () => void;
 }> = ({ page, onClose }) => {
   const [loaded, setLoaded] = useState(false);
+  const frameBoxRef = useRef<HTMLDivElement>(null);
+  const [boxSize, setBoxSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     setLoaded(false);
   }, [page?.url]);
+
+  useEffect(() => {
+    const el = frameBoxRef.current;
+    if (!el || !page) return;
+    const updateSize = () => {
+      setBoxSize({ width: el.clientWidth, height: el.clientHeight });
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [page]);
+
+  const virtualWidth = page?.virtualWidth;
+  const shouldZoom =
+    Boolean(virtualWidth) && boxSize.width > 0 && boxSize.width < (virtualWidth ?? 0);
+  const scale = shouldZoom && virtualWidth ? boxSize.width / virtualWidth : 1;
+  const iframeStyle: React.CSSProperties | undefined =
+    shouldZoom && virtualWidth
+      ? {
+          width: `${virtualWidth}px`,
+          height: `${boxSize.height > 0 ? Math.ceil(boxSize.height / scale) : 640}px`,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }
+      : undefined;
 
   return (
     <SheetShell
@@ -691,14 +800,25 @@ export const EmbeddedPageModal: React.FC<{
       onClose={onClose}
       title={page?.title ?? ''}
       subtitle={page?.subtitle}
-      shellClassName="h-[88dvh]"
+      maxWidth={page?.maxWidth ?? 'max-w-[430px]'}
+      overlayClassName={
+        page?.centered ? 'items-center p-2.5 sm:p-6' : 'items-end pt-4 sm:items-center sm:p-6'
+      }
+      shellClassName={
+        page?.centered
+          ? 'h-[min(86dvh,780px)] max-h-[calc(100dvh-20px)] rounded-[24px] sm:rounded-[28px]'
+          : 'h-[min(88dvh,780px)] max-h-[calc(100dvh-20px)] rounded-t-[28px] sm:rounded-[28px]'
+      }
       contentClassName="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       {page && (
         <>
-          <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#042927]">
+          <div
+            ref={frameBoxRef}
+            className="relative z-0 min-h-0 w-full flex-1 overflow-hidden isolate bg-[#042927]"
+          >
             {!loaded && (
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#D6F0EE]">
+              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 text-[#D6F0EE]">
                 <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#D6F0EE]/30 border-t-[#EE6E45]" />
                 <span className="text-[12px] font-medium">{page.loadingLabel}</span>
               </div>
@@ -710,13 +830,18 @@ export const EmbeddedPageModal: React.FC<{
               onLoad={() => setLoaded(true)}
               allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking"
               allowFullScreen
-              className="relative z-10 block h-full w-full border-0"
+              style={iframeStyle}
+              className={
+                shouldZoom
+                  ? 'absolute left-0 top-0 z-10 border-0'
+                  : 'relative z-10 block h-full w-full border-0'
+              }
             />
           </div>
 
-          <div className="shrink-0 border-t border-[#0D827D]/10 bg-[#F2F6F6] px-4 py-2.5">
+          <div className="relative z-30 shrink-0 border-t border-[#0D827D]/10 bg-[#F2F6F6] px-4 py-2.5">
             <a
-              href={page.url}
+              href={page.externalUrl ?? page.url}
               target="_blank"
               rel="noreferrer"
               className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
@@ -749,9 +874,6 @@ export const AdmissionModal: React.FC<{
           className="space-y-3 rounded-[20px] bg-[#FAFCFC] p-4 soft-btn-shadow"
         >
           <div className="space-y-1">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wide text-[#EE6E45]">
-              {method.tag}
-            </span>
             <h4 className="font-display text-[19px] font-bold leading-tight text-[#0A2625]">
               {method.title}
             </h4>

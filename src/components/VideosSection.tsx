@@ -1,34 +1,74 @@
 import React, { useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
 import {
   EVENTS_PLAYLIST_VIDEOS,
   PRACTICE_PLAYLIST_VIDEOS,
   YOUTUBE_CHANNEL_URL,
 } from '../data/faiData';
 import { YouTubeGlyph } from './OrganicArtwork';
-import { CleanYouTubePlayer } from './CleanYouTubePlayer';
 
 type VideoTab = 'pratica' | 'evento';
 
-interface VideoSlide {
+export interface VideoCardItem {
   videoId: string;
   title: string;
-  isPortrait: boolean;
 }
 
-const PRATICA_SLIDES: VideoSlide[] = PRACTICE_PLAYLIST_VIDEOS.map((video) => ({
+const PRATICA_SLIDES: VideoCardItem[] = PRACTICE_PLAYLIST_VIDEOS.map((video) => ({
   videoId: video.id,
   title: video.title,
-  isPortrait: true,
 }));
 
-const EVENTO_SLIDES: VideoSlide[] = EVENTS_PLAYLIST_VIDEOS.map((video) => ({
+const EVENTO_SLIDES: VideoCardItem[] = EVENTS_PLAYLIST_VIDEOS.map((video) => ({
   videoId: video.id,
   title: video.title,
-  isPortrait: true,
 }));
 
-export const VideosSection: React.FC = () => {
+const VideoThumbCard: React.FC<{
+  video: VideoCardItem;
+  onSelect: (video: VideoCardItem) => void;
+}> = ({ video, onSelect }) => {
+  const candidates = [
+    `https://i.ytimg.com/vi/${video.videoId}/oar2.jpg`,
+    `https://i.ytimg.com/vi/${video.videoId}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`,
+  ];
+  const [thumbStep, setThumbStep] = useState(0);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(video)}
+      aria-label={`Assistir ${video.title}`}
+      className="soft-card-shadow group relative aspect-[9/16] w-[104px] sm:w-[108px] shrink-0 snap-start overflow-hidden rounded-[16px] border border-white/14 bg-[#042927] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+    >
+      <img
+        src={candidates[Math.min(thumbStep, candidates.length - 1)]}
+        alt={video.title}
+        referrerPolicy="no-referrer"
+        onError={() => {
+          if (thumbStep < candidates.length - 1) {
+            setThumbStep((s) => s + 1);
+          }
+        }}
+        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/15"
+        aria-hidden="true"
+      />
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EE6E45]/95 text-white shadow-lg transition-transform duration-200 group-hover:scale-105">
+          <Play className="h-4 w-4 ml-0.5 fill-white" />
+        </span>
+      </span>
+    </button>
+  );
+};
+
+export const VideosSection: React.FC<{
+  onSelectVideo: (video: VideoCardItem) => void;
+}> = ({ onSelectVideo }) => {
   const [activeTab, setActiveTab] = useState<VideoTab>('pratica');
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -76,13 +116,10 @@ export const VideosSection: React.FC = () => {
         className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1"
       >
         {slides.map((slide) => (
-          <CleanYouTubePlayer
+          <VideoThumbCard
             key={`${activeTab}-${slide.videoId}`}
-            videoId={slide.videoId}
-            title={slide.title}
-            isPortrait={slide.isPortrait}
-            compact
-            className="soft-card-shadow aspect-[9/16] w-[104px] sm:w-[108px] shrink-0 snap-start rounded-[16px] border border-white/14"
+            video={slide}
+            onSelect={onSelectVideo}
           />
         ))}
 

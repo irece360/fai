@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Share2, X } from 'lucide-react';
+import { Users, X } from 'lucide-react';
 import { SOCIAL_LINKS, SocialLink } from '../data/faiData';
 import {
   FacebookGlyph,
@@ -66,7 +66,7 @@ export const SocialDock: React.FC = () => {
             : 'bg-[#053A38]/58 text-[#FAFCFC]'
         }`}
       >
-        {open ? <X className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+        {open ? <X className="w-4 h-4" /> : <Users className="w-4 h-4" />}
       </button>
 
       {/* Expandable translucent vertical social dock */}

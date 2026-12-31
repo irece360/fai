@@ -67,6 +67,10 @@ export const FAI_INSTITUTIONAL = {
   bio: 'AQUI VOCÊ VIVE A PROFISSÃO!',
   sealText: 'Nota 4\nno MEC',
   address: 'Rua Rio Iguaçu, nº 397 — Recanto das Árvores, Irecê - BA · CEP 44900-000',
+  googleMapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Faculdade+Irec%C3%AA+FAI+Rua+Rio+Igua%C3%A7u+397+Recanto+das+%C3%81rvores+Irec%C3%AA+BA+44900-000',
+  googleMapsEmbedUrl:
+    'https://maps.google.com/maps?q=Faculdade+Irec%C3%AA+FAI,+Rua+Rio+Igua%C3%A7u,+397,+Irec%C3%AA+-+BA,+44900-000&t=&z=16&ie=UTF8&iwloc=&output=embed',
   phone: '(74) 3641-8000',
   whatsappMain: '5574999316209',
   whatsappAlt: '5574998067813',
@@ -143,13 +147,6 @@ export const WHATSAPP_DEPARTMENTS: WhatsappDepartment[] = [
     subtitle: 'Boletos, negociação e financiamento estudantil',
     phone: '5574998067813',
     message: 'Olá! Gostaria de falar com o setor financeiro da Faculdade Irecê.',
-  },
-  {
-    id: 'pos',
-    name: 'Pós-Graduação e Extensão',
-    subtitle: 'Especializações presenciais e híbridas',
-    phone: '5574999316209',
-    message: 'Olá! Quero saber mais sobre os cursos de Pós-Graduação da FAI.',
   },
 ];
 
