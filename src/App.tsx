@@ -30,13 +30,31 @@ import {
   AboutModal,
   BannerDetailModal,
   CoursesModal,
+  EmbeddedPageConfig,
+  EmbeddedPageModal,
   WhatsappModal,
 } from './components/Modals';
+
+const EMBEDDED_PAGES = {
+  vocacional: {
+    title: 'Teste Vocacional',
+    subtitle: 'Descubra a carreira ideal para você na FAI',
+    url: 'https://faifaculdade.github.io/vocacional/',
+    loadingLabel: 'Carregando teste vocacional...',
+  },
+  tour: {
+    title: 'Tour Virtual',
+    subtitle: 'Explore o campus da Faculdade Irecê',
+    url: 'https://faifaculdade.github.io/faivirtual/',
+    loadingLabel: 'Carregando tour virtual...',
+  },
+} satisfies Record<string, EmbeddedPageConfig>;
 
 export default function App() {
   const [coursesOpen, setCoursesOpen] = useState(false);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [embeddedPage, setEmbeddedPage] = useState<EmbeddedPageConfig | null>(null);
   const [selectedBanner, setSelectedBanner] = useState<BannerItem | null>(null);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [videoInView, setVideoInView] = useState(false);
@@ -247,10 +265,9 @@ export default function App() {
                     <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
                   </a>
 
-                  <a
-                    href="https://faifaculdade.github.io/vocacional/"
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => setEmbeddedPage(EMBEDDED_PAGES.vocacional)}
                     className="soft-card-shadow group flex flex-1 items-center gap-2.5 rounded-[18px] bg-[#FAFCFC]/95 px-2.5 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#0D827D]">
@@ -265,12 +282,11 @@ export default function App() {
                       </p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
-                  </a>
+                  </button>
 
-                  <a
-                    href="https://faifaculdade.github.io/faivirtual/"
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => setEmbeddedPage(EMBEDDED_PAGES.tour)}
                     className="soft-card-shadow group flex flex-1 items-center gap-2.5 rounded-[18px] bg-[#FAFCFC]/95 px-2.5 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#07524F]">
@@ -285,7 +301,7 @@ export default function App() {
                       </p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
-                  </a>
+                  </button>
                 </div>
               </div>
             </section>
@@ -374,6 +390,7 @@ export default function App() {
       <CoursesModal open={coursesOpen} onClose={() => setCoursesOpen(false)} />
       <WhatsappModal open={whatsappOpen} onClose={() => setWhatsappOpen(false)} />
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <EmbeddedPageModal page={embeddedPage} onClose={() => setEmbeddedPage(null)} />
       <BannerDetailModal
         banner={selectedBanner}
         onClose={() => setSelectedBanner(null)}

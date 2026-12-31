@@ -40,6 +40,8 @@ interface SheetShellProps {
   subtitle?: string;
   headerContent?: React.ReactNode;
   maxWidth?: string;
+  shellClassName?: string;
+  contentClassName?: string;
   children: React.ReactNode;
 }
 
@@ -50,6 +52,8 @@ const SheetShell: React.FC<SheetShellProps> = ({
   subtitle,
   headerContent,
   maxWidth = 'max-w-[430px]',
+  shellClassName = 'max-h-[88vh]',
+  contentClassName = 'overflow-y-auto px-5 py-4',
   children,
 }) => {
   useEffect(() => {
@@ -77,10 +81,10 @@ const SheetShell: React.FC<SheetShellProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#F2F6F6] soft-card-shadow ${maxWidth}`}
+        className={`relative flex w-full flex-col overflow-hidden rounded-t-[28px] bg-[#F2F6F6] soft-card-shadow ${shellClassName} ${maxWidth}`}
       >
-        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[#0D827D]/25" aria-hidden="true" />
-        <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#0D827D]/10">
+        <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-[#0D827D]/25" aria-hidden="true" />
+        <div className="flex shrink-0 items-center justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#0D827D]/10">
           {headerContent ? (
             <div className="min-w-0 flex-1">{headerContent}</div>
           ) : (
@@ -102,7 +106,7 @@ const SheetShell: React.FC<SheetShellProps> = ({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className={contentClassName}>{children}</div>
       </div>
     </div>
   );
@@ -634,3 +638,70 @@ export const BannerDetailModal: React.FC<{
     )}
   </SheetShell>
 );
+
+/* ---------------- Embedded Internal Page Modal ---------------- */
+export interface EmbeddedPageConfig {
+  title: string;
+  subtitle: string;
+  url: string;
+  loadingLabel: string;
+  externalLabel?: string;
+}
+
+export const EmbeddedPageModal: React.FC<{
+  page: EmbeddedPageConfig | null;
+  onClose: () => void;
+}> = ({ page, onClose }) => {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [page?.url]);
+
+  return (
+    <SheetShell
+      open={Boolean(page)}
+      onClose={onClose}
+      title={page?.title ?? ''}
+      subtitle={page?.subtitle}
+      shellClassName="h-[88dvh]"
+      contentClassName="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      {page && (
+        <>
+          <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#042927]">
+            {!loaded && (
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#D6F0EE]">
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#D6F0EE]/30 border-t-[#EE6E45]" />
+                <span className="text-[12px] font-medium">{page.loadingLabel}</span>
+              </div>
+            )}
+            <iframe
+              key={page.url}
+              src={page.url}
+              title={page.title}
+              onLoad={() => setLoaded(true)}
+              allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking"
+              allowFullScreen
+              className="relative z-10 block h-full w-full border-0"
+            />
+          </div>
+
+          <div className="shrink-0 border-t border-[#0D827D]/10 bg-[#F2F6F6] px-4 py-2.5">
+            <a
+              href={page.url}
+              target="_blank"
+              rel="noreferrer"
+              className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+            >
+              <span>{page.externalLabel ?? 'Abrir em tela cheia'}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </>
+      )}
+    </SheetShell>
+  );
+};
+
+
