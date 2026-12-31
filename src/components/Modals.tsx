@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
@@ -36,6 +38,7 @@ interface SheetShellProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  headerContent?: React.ReactNode;
   maxWidth?: string;
   children: React.ReactNode;
 }
@@ -45,6 +48,7 @@ const SheetShell: React.FC<SheetShellProps> = ({
   onClose,
   title,
   subtitle,
+  headerContent,
   maxWidth = 'max-w-[430px]',
   children,
 }) => {
@@ -76,15 +80,19 @@ const SheetShell: React.FC<SheetShellProps> = ({
         className={`relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[28px] bg-[#F2F6F6] soft-card-shadow ${maxWidth}`}
       >
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[#0D827D]/25" aria-hidden="true" />
-        <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#0D827D]/10">
-          <div className="min-w-0">
-            <h3 className="font-display text-[22px] font-bold leading-tight text-[#0A2625]">
-              {title}
-            </h3>
-            {subtitle && (
-              <p className="mt-0.5 text-[12.5px] text-[#4E6766]">{subtitle}</p>
-            )}
-          </div>
+        <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#0D827D]/10">
+          {headerContent ? (
+            <div className="min-w-0 flex-1">{headerContent}</div>
+          ) : (
+            <div className="min-w-0">
+              <h3 className="font-display text-[22px] font-bold leading-tight text-[#0A2625]">
+                {title}
+              </h3>
+              {subtitle && (
+                <p className="mt-0.5 text-[12.5px] text-[#4E6766]">{subtitle}</p>
+              )}
+            </div>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -95,6 +103,104 @@ const SheetShell: React.FC<SheetShellProps> = ({
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+const CourseImageSlider: React.FC<{ course: CourseItem }> = ({ course }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const slides = course.gallery.slice(0, 5);
+
+  useEffect(() => {
+    setActiveSlide(0);
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [course.id]);
+
+  const goTo = (index: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const bounded = (index + slides.length) % slides.length;
+    el.scrollTo({ left: bounded * el.clientWidth, behavior: 'smooth' });
+    setActiveSlide(bounded);
+  };
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const next = Math.round(el.scrollLeft / el.clientWidth);
+    if (next !== activeSlide && next >= 0 && next < slides.length) {
+      setActiveSlide(next);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="relative overflow-hidden rounded-[20px] bg-[#042927] soft-card-shadow">
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+        >
+          {slides.map((imgUrl, idx) => (
+            <div
+              key={`${course.id}-slide-${idx}`}
+              className="relative aspect-[2/1] w-full shrink-0 snap-center overflow-hidden bg-[#063A38]"
+            >
+              <img
+                src={imgUrl}
+                alt={`${course.name} — imagem ${idx + 1} de ${slides.length}`}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          ))}
+        </div>
+
+        <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-full bg-[#042927]/70 px-2.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-white backdrop-blur-xs">
+          {activeSlide + 1} / {slides.length}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => goTo(activeSlide - 1)}
+          aria-label="Imagem anterior"
+          className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[#042927]/60 text-white backdrop-blur-xs transition-colors hover:bg-[#042927]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => goTo(activeSlide + 1)}
+          aria-label="Próxima imagem"
+          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[#042927]/60 text-white backdrop-blur-xs transition-colors hover:bg-[#042927]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div
+        className="flex items-center justify-center gap-1.5"
+        role="tablist"
+        aria-label={`Imagens de ${course.name}`}
+      >
+        {slides.map((_, idx) => (
+          <button
+            key={`${course.id}-dot-${idx}`}
+            type="button"
+            role="tab"
+            aria-selected={idx === activeSlide}
+            aria-label={`Ver imagem ${idx + 1} de ${slides.length}`}
+            onClick={() => goTo(idx)}
+            className={`h-1 rounded-full transition-all duration-200 ${
+              idx === activeSlide ? 'w-6 bg-[#0D827D]' : 'w-3 bg-[#0D827D]/25 hover:bg-[#0D827D]/50'
+            }`}
+          />
+        ))}
       </div>
     </div>
   );
@@ -127,104 +233,125 @@ export const CoursesModal: React.FC<{
         setSelected(null);
         onClose();
       }}
-      title="Cursos de Graduação"
+      title={selected ? selected.name : 'Cursos de Graduação'}
       subtitle="16 formações reconhecidas na Faculdade Irecê · Nota 4 no MEC"
+      headerContent={
+        selected ? (
+          <button
+            type="button"
+            onClick={() => setSelected(null)}
+            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#07524F] transition-colors hover:text-[#0D827D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] rounded-full py-1"
+          >
+            <ChevronLeft className="w-4 h-4 shrink-0" />
+            <span>Voltar à lista de Cursos</span>
+          </button>
+        ) : undefined
+      }
     >
       <div className="space-y-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4E6766]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar curso (ex: Direito, Odontologia...)"
-            className="w-full rounded-full bg-[#FAFCFC] py-2.5 pl-10 pr-4 text-[13px] text-[#0A2625] placeholder:text-[#4E6766]/80 border border-[#0D827D]/15 focus:border-[#0D827D] focus:outline-none"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {areas.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setArea(item)}
-              className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                area === item
-                  ? 'fai-teal-gradient text-[#FAFCFC]'
-                  : 'bg-[#FAFCFC] text-[#4E6766] hover:text-[#0A2625] border border-[#0D827D]/12'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
         {selected ? (
-          <div className="space-y-4 rounded-[22px] bg-[#FAFCFC] p-5 soft-card-shadow">
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="text-[12px] font-medium text-[#4E6766] hover:text-[#0D827D] underline-offset-4 hover:underline"
-            >
-              ← Voltar à lista de cursos
-            </button>
-            <div>
-              <p className="text-[12px] text-[#4E6766]">
-                {selected.area} · {selected.degree} · {selected.modality}
-              </p>
-              <h4 className="mt-1 font-display text-[24px] font-bold text-[#0A2625]">
-                {selected.name}
-              </h4>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-[#2D4746]">
-                {selected.description}
-              </p>
+          <div className="space-y-3.5">
+            {/* 5-image slide positioned at top of course detail view (20% shorter) */}
+            <CourseImageSlider course={selected} />
+
+            <div className="space-y-4 rounded-[22px] bg-[#FAFCFC] p-5 soft-card-shadow">
+              <div>
+                <p className="text-[12px] text-[#4E6766]">
+                  {selected.area} · {selected.degree} · {selected.modality}
+                </p>
+                <h4 className="mt-1 font-display text-[24px] font-bold text-[#0A2625]">
+                  {selected.name}
+                </h4>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-[#2D4746]">
+                  {selected.description}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#0D827D]/10 pt-3 text-[12.5px] text-[#4E6766]">
+                <span>Duração: <strong className="text-[#0A2625]">{selected.duration}</strong></span>
+                <span>Turno: <strong className="text-[#0A2625]">{selected.shift}</strong></span>
+              </div>
+              <a
+                href={buildWhatsappUrl(
+                  FAI_INSTITUTIONAL.whatsappMain,
+                  `Olá! Gostaria de saber mais sobre o curso de ${selected.name} na Faculdade Irecê.`
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+              >
+                <WhatsAppGlyph className="w-4 h-4 text-[#EE6E45]" />
+                <span>Saiba mais sobre {selected.name}</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#0D827D]/10 pt-3 text-[12.5px] text-[#4E6766]">
-              <span>Duração: <strong className="text-[#0A2625]">{selected.duration}</strong></span>
-              <span>Turno: <strong className="text-[#0A2625]">{selected.shift}</strong></span>
-            </div>
-            <a
-              href={buildWhatsappUrl(
-                FAI_INSTITUTIONAL.whatsappMain,
-                `Olá! Gostaria de saber mais sobre o curso de ${selected.name} na Faculdade Irecê.`
-              )}
-              target="_blank"
-              rel="noreferrer"
-              className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
-            >
-              <WhatsAppGlyph className="w-4 h-4 text-[#EE6E45]" />
-              <span>Quero saber mais sobre {selected.name}</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {filtered.map((course) => (
-              <button
-                key={course.id}
-                type="button"
-                onClick={() => setSelected(course)}
-                className="group flex w-full items-center justify-between gap-3 rounded-[18px] bg-[#FAFCFC] px-4 py-3.5 text-left soft-btn-shadow transition-transform hover:-translate-y-0.5"
-              >
-                <div className="min-w-0">
-                  <p className="text-[14.5px] font-semibold text-[#0A2625] truncate">
-                    {course.name}
-                  </p>
-                  <p className="mt-0.5 text-[12px] text-[#4E6766] truncate">
-                    {course.area} · {course.duration} · {course.shift}
-                  </p>
-                </div>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E4F0EF] text-[#07524F] transition-colors group-hover:bg-[#EE6E45] group-hover:text-white">
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </button>
-            ))}
-            {filtered.length === 0 && (
-              <p className="py-6 text-center text-[13px] text-[#4E6766]">
-                Nenhum curso encontrado para &ldquo;{query}&rdquo;.
-              </p>
-            )}
-          </div>
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4E6766]" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar curso (ex: Direito, Odontologia...)"
+                className="w-full rounded-full bg-[#FAFCFC] py-2.5 pl-10 pr-4 text-[13px] text-[#0A2625] placeholder:text-[#4E6766]/80 border border-[#0D827D]/15 focus:border-[#0D827D] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {areas.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setArea(item)}
+                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    area === item
+                      ? 'fai-teal-gradient text-[#FAFCFC]'
+                      : 'bg-[#FAFCFC] text-[#4E6766] hover:text-[#0A2625] border border-[#0D827D]/12'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2.5">
+              {filtered.map((course) => (
+                <button
+                  key={course.id}
+                  type="button"
+                  onClick={() => setSelected(course)}
+                  className="group flex w-full items-center gap-3 rounded-[18px] bg-[#FAFCFC] p-2.5 pr-3.5 text-left soft-btn-shadow transition-transform hover:-translate-y-0.5"
+                >
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] bg-[#0D827D]/10">
+                    <img
+                      src={course.thumbnail}
+                      alt={course.name}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold text-[#0A2625] truncate">
+                      {course.name}
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-[#4E6766] truncate">
+                      {course.area} · {course.duration} · {course.shift}
+                    </p>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E4F0EF] text-[#07524F] transition-colors group-hover:bg-[#EE6E45] group-hover:text-white">
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </button>
+              ))}
+              {filtered.length === 0 && (
+                <p className="py-6 text-center text-[13px] text-[#4E6766]">
+                  Nenhum curso encontrado para &ldquo;{query}&rdquo;.
+                </p>
+              )}
+            </div>
+          </>
         )}
       </div>
     </SheetShell>

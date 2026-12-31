@@ -10,6 +10,8 @@ export interface CourseItem {
   shift: string;
   description: string;
   highlight?: boolean;
+  thumbnail: string;
+  gallery: string[];
 }
 
 export interface VideoItem {
@@ -151,6 +153,16 @@ export const WHATSAPP_DEPARTMENTS: WhatsappDepartment[] = [
   },
 ];
 
+const FAI_CAMPUS_GALLERY = {
+  institucional: 'https://faifaculdade.com.br/wp-content/uploads/2026/05/capa-FAI_inst-scaled.jpeg',
+  youtube: 'https://faifaculdade.com.br/wp-content/uploads/2025/12/youtube-1920x1080-1.png',
+  campus1: 'https://faifaculdade.com.br/wp-content/uploads/2023/03/1-2.png',
+  campus2: 'https://faifaculdade.com.br/wp-content/uploads/2023/03/2-2.png',
+  campus3: 'https://faifaculdade.com.br/wp-content/uploads/2023/03/3-2.png',
+  campus4: 'https://faifaculdade.com.br/wp-content/uploads/2023/03/4-1.png',
+  campus5: 'https://faifaculdade.com.br/wp-content/uploads/2023/03/5-1.png',
+};
+
 export const COURSES: CourseItem[] = [
   {
     id: 'direito',
@@ -162,6 +174,14 @@ export const COURSES: CourseItem[] = [
     shift: 'Matutino · Noturno',
     description: 'Núcleo de Prática Jurídica ativo, corpo docente atuante e foco em preparação para OAB e carreiras públicas.',
     highlight: true,
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/direito2.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/direito2.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2023/03/Direito-Mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus1,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'med-vet',
@@ -173,6 +193,14 @@ export const COURSES: CourseItem[] = [
     shift: 'Matutino · Noturno',
     description: 'Práticas em clínica-escola, grandes e pequenos animais e atuação integrada com o agronegócio regional.',
     highlight: true,
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/veterinaria.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/veterinaria.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus2,
+      FAI_CAMPUS_GALLERY.campus3,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'odontologia',
@@ -184,6 +212,14 @@ export const COURSES: CourseItem[] = [
     shift: 'Matutino · Noturno',
     description: 'Clínica odontológica completa com equipamentos modernos e atendimento supervisionado à comunidade.',
     highlight: true,
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2026/10/capa-de-video-odonto.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2026/10/capa-de-video-odonto.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2026/10/odonto_mobile.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2026/10/capa-de-video-odonto-1.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'psicologia',
@@ -195,6 +231,14 @@ export const COURSES: CourseItem[] = [
     shift: 'Matutino · Noturno',
     description: 'Serviço-escola de psicologia com atuação clínica, organizacional, social e educacional.',
     highlight: true,
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/psicologia.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/psicologia.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus1,
+      FAI_CAMPUS_GALLERY.campus4,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'enfermagem',
@@ -205,6 +249,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Laboratórios de simulação clínica e estágios em hospitais e unidades de saúde da região.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/enfermagem.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/enfermagem.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2023/03/Enfermagem-Mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus2,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'farmacia',
@@ -215,6 +267,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Formação completa em análises clínicas, farmácia hospitalar, manipulação e vigilância sanitária.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/farmacia-1.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/farmacia-1.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus3,
+      FAI_CAMPUS_GALLERY.campus5,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'biomedicina',
@@ -225,6 +285,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Atuação em diagnóstico laboratorial, imagem, pesquisa biomédica e estética avançada.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-BIO.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-BIO.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2026/11/bio-mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus2,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'fisioterapia',
@@ -235,6 +303,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Clínica-escola equipada para reabilitação ortopédica, neurológica, respiratória e esportiva.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/fisioterapia-1.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/fisioterapia-1.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2023/03/Fisioterapia-Mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus4,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'nutricao',
@@ -245,6 +321,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Práticas em técnica dietética, nutrição clínica, esportiva e segurança alimentar.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/nutricao.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/nutricao.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus5,
+      FAI_CAMPUS_GALLERY.campus1,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'fonoaudiologia',
@@ -255,6 +339,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Cuidado em comunicação humana, audiologia, voz, linguagem e reabilitação orofacial.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-de-video-FONO.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-de-video-FONO.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2026/11/fono-mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus3,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'terapia-ocupacional',
@@ -265,6 +357,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Formação humanizada para promoção de autonomia em saúde mental, pediatria e reabilitação.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-de-video-TO.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-de-video-TO.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2026/11/TO-mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus4,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'eng-agronomica',
@@ -276,6 +376,14 @@ export const COURSES: CourseItem[] = [
     shift: 'Noturno',
     description: 'Conectada à força produtiva de Irecê, com foco em irrigação, solos, gestão e sustentabilidade.',
     highlight: true,
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/agronomia.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/agronomia.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2023/03/Eng-Agronomica-Mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus5,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'eng-civil',
@@ -286,6 +394,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Laboratórios de materiais, topografia e projetos estruturais alinhados às demandas urbanas.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/civil.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/civil.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2023/03/Engenharia-Civil-Mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus2,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'administracao',
@@ -296,6 +412,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial · Flex',
     shift: 'Noturno · Flex',
     description: 'Gestão estratégica, empreendedorismo, finanças e liderança para empresas da região.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/administracao.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/administracao.png',
+      'https://faifaculdade.com.br/wp-content/uploads/2026/10/adm-flex-mobile.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus1,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
   {
     id: 'ciencias-contabeis',
@@ -306,6 +430,14 @@ export const COURSES: CourseItem[] = [
     modality: 'Presencial',
     shift: 'Noturno',
     description: 'Auditoria, perícia, controladoria e planejamento tributário com prática em sistemas atuais.',
+    thumbnail: 'https://faifaculdade.com.br/wp-content/uploads/2023/05/contabeis.png',
+    gallery: [
+      'https://faifaculdade.com.br/wp-content/uploads/2023/05/contabeis.png',
+      FAI_CAMPUS_GALLERY.institucional,
+      FAI_CAMPUS_GALLERY.campus3,
+      FAI_CAMPUS_GALLERY.campus4,
+      FAI_CAMPUS_GALLERY.youtube,
+    ],
   },
 ];
 
