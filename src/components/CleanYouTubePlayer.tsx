@@ -10,6 +10,8 @@ interface CleanYouTubePlayerProps {
   compact?: boolean;
   /** Use vertical Shorts thumbnail (oar2.jpg) when available. */
   isPortrait?: boolean;
+  /** Called once when the video finishes playing. */
+  onEnded?: () => void;
   className?: string;
 }
 
@@ -19,12 +21,23 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
   autoPlayMuted = false,
   compact = false,
   isPortrait = false,
+  onEnded,
   className = '',
 }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const onEndedRef = useRef(onEnded);
+  const endedFiredRef = useRef(false);
   const [started, setStarted] = useState(autoPlayMuted);
   const [playing, setPlaying] = useState(autoPlayMuted);
   const [thumbStep, setThumbStep] = useState(0);
+
+  useEffect(() => {
+    onEndedRef.current = onEnded;
+  }, [onEnded]);
+
+  useEffect(() => {
+    endedFiredRef.current = false;
+  }, [videoId]);
 
   const thumbCandidates = useMemo(
     () =>
@@ -49,27 +62,33 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
     }
   }, [autoPlayMuted, started]);
 
-  // Listen for YouTube player state changes so ending a video restores the clean thumbnail.
+  // Listen for YouTube player state changes so ending a video restores the thumbnail or advances to the next video.
   useEffect(() => {
     if (!started) return;
+    const handlePlayerState = (state: number) => {
+      // 0 = ended, 1 = playing, 2 = paused
+      if (state === 0) {
+        setPlaying(false);
+        if (!endedFiredRef.current) {
+          endedFiredRef.current = true;
+          onEndedRef.current?.();
+        }
+      } else if (state === 2) {
+        setPlaying(false);
+      } else if (state === 1) {
+        endedFiredRef.current = false;
+        setPlaying(true);
+      }
+    };
+
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return;
       try {
         const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
         if (data?.event === 'infoDelivery' && typeof data?.info?.playerState === 'number') {
-          const state = data.info.playerState;
-          // 0 = ended, 2 = paused, 1 = playing
-          if (state === 0 || state === 2) {
-            setPlaying(false);
-          } else if (state === 1) {
-            setPlaying(true);
-          }
-        } else if (data?.event === 'onStateChange') {
-          if (data.info === 0 || data.info === 2) {
-            setPlaying(false);
-          } else if (data.info === 1) {
-            setPlaying(true);
-          }
+          handlePlayerState(data.info.playerState);
+        } else if (data?.event === 'onStateChange' && typeof data?.info === 'number') {
+          handlePlayerState(data.info);
         }
       } catch {
         // Ignore unrelated postMessage payloads.
@@ -88,6 +107,7 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
 
   const handleToggle = () => {
     if (!started) {
+      endedFiredRef.current = false;
       setStarted(true);
       setPlaying(true);
       return;
@@ -96,6 +116,7 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
       sendCommand('pauseVideo');
       setPlaying(false);
     } else {
+      endedFiredRef.current = false;
       sendCommand('playVideo');
       setPlaying(true);
     }
@@ -103,7 +124,7 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
 
   const handleIframeLoad = () => {
     iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'listening' }),
+      JSON.stringify({ event: 'listening', id: videoId, channel: 'widget' }),
       '*'
     );
   };

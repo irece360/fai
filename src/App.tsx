@@ -301,6 +301,7 @@ export default function App() {
                 videoId={activeMedia.videoId}
                 title={activeMedia.title}
                 autoPlayMuted={videoInView}
+                onEnded={handleCycleMedia}
                 className="aspect-video w-full"
               />
 
