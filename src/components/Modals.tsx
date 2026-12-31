@@ -24,6 +24,7 @@ import {
 } from '../data/faiData';
 import {
   FaiLogoMark,
+  InstagramGlyph,
   TikTokGlyph,
   VideoThumbnailArtwork,
   WhatsAppGlyph,
@@ -362,57 +363,88 @@ export const AboutModal: React.FC<{
 export const VideoModal: React.FC<{
   video: VideoItem | null;
   onClose: () => void;
-}> = ({ video, onClose }) => (
-  <SheetShell
-    open={Boolean(video)}
-    onClose={onClose}
-    title={video ? video.title : ''}
-    subtitle={video ? `${video.platform === 'shorts' ? 'YouTube Shorts' : 'TikTok'} · ${video.handle}` : ''}
-    maxWidth="max-w-[390px]"
-  >
-    {video && (
-      <div className="space-y-4">
-        <div className="relative mx-auto aspect-[9/13] w-full max-w-[270px] overflow-hidden rounded-[24px] soft-card-shadow">
-          <VideoThumbnailArtwork video={video} />
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3.5 text-white">
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold">
-              {video.platform === 'shorts' ? (
-                <YouTubeGlyph className="w-4 h-4" />
-              ) : (
-                <TikTokGlyph className="w-4 h-4" />
-              )}
-              {video.platform === 'shorts' ? 'Shorts' : 'TikTok'}
-            </span>
-            <span className="text-[11.5px] font-medium tabular-nums text-white/90">
-              {video.duration}
-            </span>
-          </div>
-          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-            <p className="font-display text-[20px] leading-tight font-bold">
-              {video.title}
-            </p>
-            <p className="mt-1 text-[12px] text-white/85">{video.subtitle}</p>
-            <p className="mt-2 text-[11px] text-white/75 tabular-nums">
-              {video.views} visualizações · {video.handle}
-            </p>
-          </div>
-        </div>
+}> = ({ video, onClose }) => {
+  const platformName =
+    video?.platform === 'instagram'
+      ? 'Instagram'
+      : video?.platform === 'youtube'
+      ? 'YouTube'
+      : video?.platform === 'shorts'
+      ? 'YouTube Shorts'
+      : 'TikTok';
 
-        <a
-          href={video.url}
-          target="_blank"
-          rel="noreferrer"
-          className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
-        >
-          <span>
-            Assistir no {video.platform === 'shorts' ? 'YouTube Shorts' : 'TikTok'}
-          </span>
-          <ExternalLink className="w-4 h-4" />
-        </a>
-      </div>
-    )}
-  </SheetShell>
-);
+  return (
+    <SheetShell
+      open={Boolean(video)}
+      onClose={onClose}
+      title={video ? video.title : ''}
+      subtitle={video ? `${platformName} · ${video.handle}` : ''}
+      maxWidth={video?.youtubePlaylistId ? 'max-w-[430px]' : 'max-w-[390px]'}
+    >
+      {video && (
+        <div className="space-y-4">
+          {video.youtubePlaylistId ? (
+            <div className="relative aspect-video w-full overflow-hidden rounded-[20px] bg-[#042927] soft-card-shadow">
+              <iframe
+                src={`https://www.youtube.com/embed/videoseries?list=${video.youtubePlaylistId}&rel=0&modestbranding=1&playsinline=1`}
+                title={video.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+          ) : (
+            <div className="relative mx-auto aspect-[9/13] w-full max-w-[270px] overflow-hidden rounded-[24px] soft-card-shadow">
+              <VideoThumbnailArtwork video={video} />
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3.5 text-white">
+                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold">
+                  {video.platform === 'instagram' ? (
+                    <InstagramGlyph className="w-4 h-4" />
+                  ) : video.platform === 'shorts' || video.platform === 'youtube' ? (
+                    <YouTubeGlyph className="w-4 h-4" />
+                  ) : (
+                    <TikTokGlyph className="w-4 h-4" />
+                  )}
+                  {video.platform === 'instagram'
+                    ? 'Instagram'
+                    : video.platform === 'youtube'
+                    ? 'YouTube'
+                    : video.platform === 'shorts'
+                    ? 'Shorts'
+                    : 'TikTok'}
+                </span>
+                <span className="text-[11.5px] font-medium tabular-nums text-white/90">
+                  {video.duration}
+                </span>
+              </div>
+              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                <p className="font-display text-[20px] leading-tight font-bold">
+                  {video.title}
+                </p>
+                <p className="mt-1 text-[12px] text-white/85">{video.subtitle}</p>
+                <p className="mt-2 text-[11px] text-white/75 tabular-nums">
+                  {video.platform === 'instagram'
+                    ? `Destaque · ${video.handle}`
+                    : `${video.views} visualizações · ${video.handle}`}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noreferrer"
+            className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+          >
+            <span>Abrir no {platformName}</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
+        </div>
+      )}
+    </SheetShell>
+  );
+};
 
 /* ---------------- Banner Detail Modal ---------------- */
 export const BannerDetailModal: React.FC<{

@@ -16,11 +16,13 @@ export interface VideoItem {
   id: string;
   title: string;
   subtitle: string;
-  platform: 'shorts' | 'tiktok';
+  platform: 'instagram' | 'shorts' | 'tiktok' | 'youtube';
+  category: 'pratica' | 'evento';
   duration: string;
   views: string;
   handle: string;
   url: string;
+  youtubePlaylistId?: string;
   palette: 'emerald' | 'coral' | 'forest' | 'sand';
   motif: 'campus' | 'health' | 'vet' | 'student' | 'engineering' | 'law';
 }
@@ -311,11 +313,11 @@ export const BANNERS: BannerItem[] = [
   {
     id: 'vestibular-2027',
     eyebrow: 'Processo Seletivo Aberto',
-    title: 'Vestibular Agendado 2027.1',
+    title: 'Vestibular Online 2027.1',
     subtitle: 'Escolha o melhor dia para sua prova ou utilize sua nota do ENEM para ingressar com bolsa.',
     ctaLabel: 'Inscrever-se',
     ctaAction: 'whatsapp',
-    whatsappPreset: 'Olá! Quero me inscrever no Vestibular Agendado 2027.1 da FAI.',
+    whatsappPreset: 'Olá! Quero me inscrever no Vestibular Online 2027.1 da FAI.',
     theme: 'forest',
     highlights: ['Prova online ou presencial', 'Condições especiais para ingressantes', '16 cursos de graduação'],
   },
@@ -355,46 +357,52 @@ export const BANNERS: BannerItem[] = [
 
 export const FEATURED_MEDIA_TRACKS = [
   {
-    id: 'track-1',
-    kicker: 'Campanha em Destaque',
-    title: 'Viva a Experiência FAI',
-    subtitle: 'Tour 2026 · Campus Irecê',
-    url: 'https://www.youtube.com/@faculdadeirece/shorts',
+    id: 'yt-1',
+    videoId: 'KHd782VCOUU',
+    kicker: 'YouTube · 1 de 3',
+    title: 'Faculdade Irecê em vídeo',
+    subtitle: 'Toque para assistir no YouTube',
+    url: 'https://www.youtube.com/watch?v=KHd782VCOUU',
   },
   {
-    id: 'track-2',
-    kicker: 'Vestibular 2027.1',
-    title: 'Inscrições Abertas',
-    subtitle: 'Use sua nota do ENEM',
-    url: 'https://faifaculdade.com.br/',
+    id: 'yt-2',
+    videoId: 'G28FvzCtRSA',
+    kicker: 'YouTube · 2 de 3',
+    title: 'Conheça nossa estrutura',
+    subtitle: 'Toque para assistir no YouTube',
+    url: 'https://www.youtube.com/watch?v=G28FvzCtRSA',
   },
   {
-    id: 'track-3',
-    kicker: 'Podcast FAI',
-    title: 'Carreira na Prática',
-    subtitle: 'Episódios no YouTube',
-    url: 'https://www.youtube.com/@faculdadeirece',
+    id: 'yt-3',
+    videoId: '8ttteVpCBsk',
+    kicker: 'YouTube · 3 de 3',
+    title: 'Viva a profissão na FAI',
+    subtitle: 'Toque para assistir no YouTube',
+    url: 'https://www.youtube.com/watch?v=8ttteVpCBsk',
   },
 ];
 
 export const VIDEOS: VideoItem[] = [
   {
-    id: 'vid-campus',
-    title: 'Um dia no campus FAI',
-    subtitle: 'Conheça laboratórios e áreas de convivência',
-    platform: 'shorts',
-    duration: '0:52',
-    views: '14,2 mil',
+    id: 'vid-pratica-yt',
+    title: 'Aulas Práticas FAI',
+    subtitle: 'Playlist de aulas práticas no YouTube',
+    platform: 'youtube',
+    category: 'pratica',
+    duration: 'Playlist',
+    views: 'YouTube',
     handle: '@faculdadeirece',
-    url: 'https://www.youtube.com/@faculdadeirece/shorts',
-    palette: 'forest',
-    motif: 'campus',
+    url: 'https://www.youtube.com/playlist?list=PL5lSev_rvCitMWwC8naDAmr7IkggrLben',
+    youtubePlaylistId: 'PL5lSev_rvCitMWwC8naDAmr7IkggrLben',
+    palette: 'coral',
+    motif: 'student',
   },
   {
     id: 'vid-odonto',
     title: 'Clínica de Odontologia',
     subtitle: 'Bastidores da aula prática supervisionada',
     platform: 'tiktok',
+    category: 'pratica',
     duration: '0:44',
     views: '9,8 mil',
     handle: '@faifaculdade',
@@ -405,8 +413,9 @@ export const VIDEOS: VideoItem[] = [
   {
     id: 'vid-agro',
     title: 'Agronomia em campo',
-    subtitle: 'Tecnologia e irrigação no território de Irecê',
+    subtitle: 'Tecnologia e irrigação na prática',
     platform: 'shorts',
+    category: 'pratica',
     duration: '0:58',
     views: '11,5 mil',
     handle: '@faculdadeirece',
@@ -415,10 +424,24 @@ export const VIDEOS: VideoItem[] = [
     motif: 'engineering',
   },
   {
+    id: 'vid-campus',
+    title: 'Semana Acadêmica FAI',
+    subtitle: 'Palestras, oficinas e integração no campus',
+    platform: 'shorts',
+    category: 'evento',
+    duration: '0:52',
+    views: '14,2 mil',
+    handle: '@faculdadeirece',
+    url: 'https://www.youtube.com/@faculdadeirece/shorts',
+    palette: 'forest',
+    motif: 'campus',
+  },
+  {
     id: 'vid-vet',
-    title: 'Rotina em Med. Vet.',
-    subtitle: 'Cuidado e ciência com nossos estudantes',
+    title: 'Feira & Mostra de Cursos',
+    subtitle: 'Vivências e atividades abertas à comunidade',
     platform: 'tiktok',
+    category: 'evento',
     duration: '0:39',
     views: '18,4 mil',
     handle: '@faifaculdade',

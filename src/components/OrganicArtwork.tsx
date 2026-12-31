@@ -260,6 +260,15 @@ export const VideoThumbnailArtwork: React.FC<{ video: VideoItem }> = ({ video })
           <path d="M128 8L156 24V56L128 72L100 56V24L128 8Z" stroke={c.light} strokeOpacity="0.3" strokeWidth="1.2" />
         </>
       )}
+      {video.motif === 'student' && (
+        <>
+          <path d="M80 20L124 46V98L80 124L36 98V46L80 20Z" fill={c.light} fillOpacity="0.16" stroke={c.light} strokeOpacity="0.38" strokeWidth="1.4" />
+          <path d="M52 64L80 50L108 64L80 78L52 64Z" fill={c.light} fillOpacity="0.9" />
+          <path d="M62 71V83C62 86.5 70 91 80 91C90 91 98 86.5 98 83V71L80 80L62 71Z" fill={c.light} fillOpacity="0.72" />
+          <path d="M22 10L50 26V58L22 74L-6 58V26L22 10Z" stroke={c.light} strokeOpacity="0.28" strokeWidth="1.2" />
+          <path d="M132 82L158 97V127L132 142L106 127V97L132 82Z" fill={c.mid} fillOpacity="0.32" />
+        </>
+      )}
       <rect width="160" height="160" fill={`url(#thumbScrim-${video.id})`} />
     </svg>
   );

@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Building2,
   Camera,
   Check,
+  ChevronLeft,
   ChevronRight,
+  Compass,
+  Globe,
   GraduationCap,
-  MoreHorizontal,
   Send,
   UserRound,
 } from 'lucide-react';
@@ -17,10 +19,8 @@ import {
   VideoItem,
 } from './data/faiData';
 import {
-  FeaturedCoursesCover,
   HexagonalGridPeeks,
   OrganicPageBackdrop,
-  SparkStar,
   WhatsAppGlyph,
 } from './components/OrganicArtwork';
 import { SocialDock } from './components/SocialDock';
@@ -41,27 +41,34 @@ export default function App() {
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
   const [selectedBanner, setSelectedBanner] = useState<BannerItem | null>(null);
   const [mediaIndex, setMediaIndex] = useState(0);
-  const [newsletterContact, setNewsletterContact] = useState('');
-  const [newsletterSent, setNewsletterSent] = useState(false);
+  const [videoInView, setVideoInView] = useState(false);
+  const videoSectionRef = useRef<HTMLElement>(null);
 
   const activeMedia = FEATURED_MEDIA_TRACKS[mediaIndex];
 
-  const handleCycleMedia = () => {
-    setMediaIndex((prev) => (prev + 1) % FEATURED_MEDIA_TRACKS.length);
+  useEffect(() => {
+    const node = videoSectionRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVideoInView(true);
+        }
+      },
+      { threshold: 0.45 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const handlePrevMedia = () => {
+    setVideoInView(true);
+    setMediaIndex((prev) => (prev - 1 + FEATURED_MEDIA_TRACKS.length) % FEATURED_MEDIA_TRACKS.length);
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = newsletterContact.trim();
-    if (!cleaned) {
-      setWhatsappOpen(true);
-      return;
-    }
-    setNewsletterSent(true);
-    window.setTimeout(() => {
-      setNewsletterSent(false);
-      setNewsletterContact('');
-    }, 3500);
+  const handleCycleMedia = () => {
+    setVideoInView(true);
+    setMediaIndex((prev) => (prev + 1) % FEATURED_MEDIA_TRACKS.length);
   };
 
   return (
@@ -70,8 +77,8 @@ export default function App() {
 
       <div className="mx-auto w-full max-w-[430px] overflow-x-clip pb-8">
         <main id="inicio" className="relative w-full">
-          {/* Full-width (100%) Profile Background Banner ending at half the height of the profile avatar */}
-          <div className="fai-teal-gradient relative h-[210px] w-full overflow-hidden">
+          {/* Full-width (100%) Profile Background Banner with bottom radius matching cards */}
+          <div className="fai-teal-gradient soft-card-shadow relative h-[210px] w-full overflow-hidden rounded-b-[24px]">
             <img
               src="https://i.imgur.com/enFBx7O.jpeg"
               alt="Background da Faculdade Irecê"
@@ -82,39 +89,58 @@ export default function App() {
               className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#07524F]/35 via-transparent to-[#07524F]/25"
               aria-hidden="true"
             />
-
-            {/* Top Right Options Button (FAI Links removed) */}
-            <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-end px-4 pt-3">
-              <button
-                type="button"
-                onClick={() => setAboutOpen(true)}
-                aria-label="Mais opções e informações da FAI"
-                className="soft-btn-shadow flex h-10 w-10 items-center justify-center rounded-full bg-[#FAFCFC]/92 text-[#07524F] backdrop-blur-md transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
-              >
-                <MoreHorizontal className="w-5 h-5" />
-              </button>
-            </header>
           </div>
 
-          {/* Iconic Floating Right Vertical Social Dock */}
-          <div className="absolute right-3 top-[64px] z-20">
-            <SocialDock onOpenWhatsapp={() => setWhatsappOpen(true)} />
+          {/* Collapsible Social Menu Toggle positioned outside overflow-hidden */}
+          <div className="absolute right-4 top-4 z-30">
+            <SocialDock />
           </div>
 
           {/* Profile Section: Circular Avatar overlapping bottom of background by EXACTLY 50% (48px of 96px) */}
           <section className="relative flow-root px-4">
-            {/* 100% rounded circular profile image positioned on the left */}
-            <div className="relative z-10 -mt-[48px] h-[96px] w-[96px] overflow-hidden rounded-full border-[4px] border-[#FAFCFC] bg-[#0D827D] soft-card-shadow">
-              <img
-                src="https://i.imgur.com/1LHvIdm.jpeg"
-                alt="Imagem de perfil da Faculdade Irecê"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-center"
-              />
+            <div className="flex items-end gap-2.5">
+              {/* 100% rounded circular profile image positioned on the left */}
+              <div className="relative z-10 -mt-[48px] h-[96px] w-[96px] shrink-0 overflow-hidden rounded-full border-[4px] border-[#FAFCFC] bg-[#0D827D] soft-card-shadow">
+                <img
+                  src="https://i.imgur.com/1LHvIdm.jpeg"
+                  alt="Imagem de perfil da Faculdade Irecê"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+
+              {/* Compact action buttons aligned left right in front of the profile image */}
+              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-1.5 pb-1.5">
+                <button
+                  type="button"
+                  onClick={() => setWhatsappOpen(true)}
+                  className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#053A38]/88 px-2 text-[10px] font-semibold text-[#FAFCFC] transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
+                >
+                  <WhatsAppGlyph className="w-3 h-3 text-[#EE6E45] shrink-0" />
+                  <span>Contato</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen(true)}
+                  className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#FAFCFC] px-2 text-[10px] font-semibold text-[#07524F] transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
+                >
+                  <UserRound className="w-3 h-3 text-[#0D827D] shrink-0" />
+                  <span>Sobre</span>
+                </button>
+                <a
+                  href={FAI_INSTITUTIONAL.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#EE6E45] px-2 text-[10px] font-semibold text-white transition-colors hover:bg-[#D9572F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFCFC] whitespace-nowrap"
+                >
+                  <Globe className="w-3 h-3 shrink-0" />
+                  <span>Site</span>
+                </a>
+              </div>
             </div>
 
             {/* Identity Block */}
-            <div className="mt-3 space-y-1.5 pr-16">
+            <div className="mt-3 space-y-1.5">
               <div className="flex items-center gap-2">
                 <h1 className="font-display text-[32px] sm:text-[34px] font-bold leading-[1.08] tracking-[-0.02em] text-[#FFFFFF] text-balance drop-shadow-xs">
                   {FAI_INSTITUTIONAL.name}
@@ -127,35 +153,14 @@ export default function App() {
                   <Check className="w-3.5 h-3.5" strokeWidth={3} />
                 </span>
               </div>
-              <p className="text-[13.5px] font-medium text-[#D8F2F0]">
-                {FAI_INSTITUTIONAL.tagline}
-              </p>
-              <p className="max-w-[310px] pt-0.5 text-[13.5px] font-bold tracking-[0.03em] leading-[1.4] text-[#EFFAF9] uppercase">
+              <p className="max-w-[310px] text-[13.5px] font-bold tracking-[0.03em] leading-[1.4] text-[#EFFAF9] uppercase">
                 {FAI_INSTITUTIONAL.bio}
               </p>
             </div>
 
-            {/* Primary Dual Action Pills */}
-            <div className="mt-5 flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setWhatsappOpen(true)}
-                className="fai-deep-gradient soft-btn-shadow group flex min-h-[46px] flex-1 items-center justify-between gap-2 rounded-full border border-white/15 px-5 py-3 text-[13.5px] font-medium text-[#FAFCFC] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
-              >
-                <span className="flex items-center gap-2">
-                  <WhatsAppGlyph className="w-4 h-4 text-[#EE6E45] shrink-0" />
-                  <span>Falar no WhatsApp</span>
-                </span>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setAboutOpen(true)}
-                className="soft-btn-shadow flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#FAFCFC] px-5 py-3 text-[13.5px] font-medium text-[#07524F] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap shrink-0"
-              >
-                <UserRound className="w-4 h-4 text-[#0D827D] shrink-0" />
-                <span>Sobre a FAI</span>
-              </button>
+            {/* Horizontal Institutional Banners Area moved here from below */}
+            <div className="mt-5">
+              <BannerCarousel onSelectBanner={(banner) => setSelectedBanner(banner)} />
             </div>
           </section>
 
@@ -164,181 +169,192 @@ export default function App() {
             <section aria-label="Principais acessos" className="relative pt-1">
               <HexagonalGridPeeks />
 
-              <div className="relative z-10 grid grid-cols-[1.06fr_1fr] gap-3 items-stretch">
+              <div className="relative z-10 grid grid-cols-[1.08fr_1fr] gap-2.5 items-stretch">
                 {/* Left Tall Featured Card — Nossos Cursos */}
                 <button
                   type="button"
                   onClick={() => setCoursesOpen(true)}
-                  className="group soft-card-shadow relative flex min-h-[214px] flex-col justify-between overflow-hidden rounded-[24px] border border-white/18 p-4 text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+                  className="fai-deep-gradient group soft-card-shadow relative flex min-h-[244px] flex-col justify-between overflow-hidden rounded-[24px] border border-white/18 p-4 text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
                 >
-                  <FeaturedCoursesCover />
+                  <img
+                    src="https://i.imgur.com/OGiSGtr.png"
+                    alt="Cursos da Faculdade Irecê"
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#042624]/92 via-[#042624]/38 to-[#042624]/15"
+                    aria-hidden="true"
+                  />
 
-                  <div className="relative z-10 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FAFCFC]/92 px-2.5 py-1 text-[11px] font-semibold text-[#07524F] backdrop-blur-xs">
-                    <SparkStar className="w-3 h-3 text-[#EE6E45]" />
-                    <span>Destaque</span>
-                  </div>
+                  {/* Orange arrow button moved to top-left (replaces Destaque pill) */}
+                  <span
+                    className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#EE6E45] text-white shadow-lg transition-transform duration-200 group-hover:scale-105"
+                    aria-hidden="true"
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
 
-                  <div className="relative z-10 space-y-1 pr-10">
-                    <h2 className="font-display text-[22px] font-bold leading-[1.08] tracking-tight text-white">
+                  {/* Wrapped responsive title & description anchored at bottom */}
+                  <div className="relative z-10 mt-auto space-y-1.5">
+                    <h2 className="font-display text-[22px] sm:text-[24px] font-bold leading-[1.06] tracking-tight text-white">
                       Nossos
                       <br />
                       Cursos
                     </h2>
-                    <p className="text-[11px] leading-snug text-white/88">
+                    <p className="text-[11.5px] sm:text-[12px] font-medium leading-snug text-white/92">
                       16 graduações com prática real em Irecê.
                     </p>
                   </div>
-
-                  <span
-                    className="absolute bottom-3.5 right-3.5 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#EE6E45] text-white shadow-lg transition-transform duration-200 group-hover:scale-105"
-                    aria-hidden="true"
-                  >
-                    <ArrowRight className="w-5 h-5" />
-                  </span>
                 </button>
 
-                {/* Right 3 Stacked Compact Link Cards */}
-                <div className="flex flex-col justify-between gap-2.5">
+                {/* Right 4 Stacked Compact Link Cards sized evenly to match Destaque height */}
+                <div className="flex flex-col justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setWhatsappOpen(true)}
-                    className="soft-card-shadow group flex flex-1 items-center gap-3 rounded-[20px] bg-[#FAFCFC]/95 px-3.5 py-2.5 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+                    className="soft-card-shadow group flex flex-1 items-center gap-2.5 rounded-[18px] bg-[#FAFCFC]/95 px-2.5 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#EE6E45]">
-                      <GraduationCap className="w-5 h-5" strokeWidth={1.85} />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#EE6E45]">
+                      <GraduationCap className="w-[18px] h-[18px]" strokeWidth={1.9} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13.5px] font-semibold leading-tight text-[#0A2625] truncate">
+                      <p className="text-[12.5px] font-bold leading-tight text-[#0A2625] truncate">
                         Vestibular
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#4E6766] truncate">
+                      <p className="text-[10px] leading-tight text-[#4E6766] truncate">
                         Use sua nota do ENEM
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
                   </button>
 
                   <a
                     href={FAI_INSTITUTIONAL.portalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="soft-card-shadow group flex flex-1 items-center gap-3 rounded-[20px] bg-[#FAFCFC]/95 px-3.5 py-2.5 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+                    className="soft-card-shadow group flex flex-1 items-center gap-2.5 rounded-[18px] bg-[#FAFCFC]/95 px-2.5 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
                   >
-                    <span className="fai-teal-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-[#FAFCFC]">
-                      <Building2 className="w-5 h-5" strokeWidth={1.8} />
+                    <span className="fai-teal-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#FAFCFC]">
+                      <Building2 className="w-4 h-4" strokeWidth={1.85} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13.5px] font-semibold leading-tight text-[#0A2625] truncate">
+                      <p className="text-[12.5px] font-bold leading-tight text-[#0A2625] truncate">
                         Portal do Aluno
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#4E6766] truncate">
+                      <p className="text-[10px] leading-tight text-[#4E6766] truncate">
                         Aulas e secretaria
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
                   </a>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const el = document.getElementById('videos');
-                      el?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="soft-card-shadow group flex flex-1 items-center gap-3 rounded-[20px] bg-[#FAFCFC]/95 px-3.5 py-2.5 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+                  <a
+                    href="https://faifaculdade.github.io/vocacional/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="soft-card-shadow group flex flex-1 items-center gap-2.5 rounded-[18px] bg-[#FAFCFC]/95 px-2.5 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#0D827D]">
-                      <Camera className="w-5 h-5" strokeWidth={1.8} />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#0D827D]">
+                      <Compass className="w-[18px] h-[18px]" strokeWidth={1.9} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13.5px] font-semibold leading-tight text-[#0A2625] truncate">
-                        Campus & Vídeos
+                      <p className="text-[12.5px] font-bold leading-tight text-[#0A2625] truncate">
+                        Teste Vocacional
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#4E6766] truncate">
-                        Shorts e TikTok FAI
+                      <p className="text-[10px] leading-tight text-[#4E6766] truncate">
+                        Descubra sua carreira
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
-                  </button>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
+                  </a>
+
+                  <a
+                    href="https://faifaculdade.github.io/faivirtual/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="soft-card-shadow group flex flex-1 items-center gap-2.5 rounded-[18px] bg-[#FAFCFC]/95 px-2.5 py-2 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#07524F]">
+                      <Camera className="w-[18px] h-[18px]" strokeWidth={1.9} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12.5px] font-bold leading-tight text-[#0A2625] truncate">
+                        Tour Virtual
+                      </p>
+                      <p className="text-[10px] leading-tight text-[#4E6766] truncate">
+                        Conheça nosso campus
+                      </p>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#4E6766] transition-transform group-hover:translate-x-0.5" />
+                  </a>
                 </div>
               </div>
             </section>
 
-            {/* Teal Gradient Featured Media Bar */}
-            <div className="fai-teal-gradient-bar soft-card-shadow flex items-center gap-3 rounded-[22px] border border-white/14 p-3 text-[#FAFCFC]">
-              <a
-                href={activeMedia.url}
-                target="_blank"
-                rel="noreferrer"
-                className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-gradient-to-br from-[#EE6E45] to-[#0D827D]"
-                aria-label={activeMedia.title}
-              >
-                <SparkStar className="w-5 h-5 text-white" />
-              </a>
-              <div className="min-w-0 flex-1">
-                <p className="text-[10.5px] font-medium text-[#D6F0EE] truncate">
-                  {activeMedia.kicker}
-                </p>
-                <p className="text-[14.5px] font-semibold leading-tight text-white truncate">
-                  {activeMedia.title}
-                </p>
-                <p className="text-[11px] text-[#C4E7E4] truncate">{activeMedia.subtitle}</p>
+            {/* Embedded Watchable 16:9 YouTube Player Card (no titles, no external button, autoplay on scroll) */}
+            <section
+              ref={videoSectionRef}
+              aria-label="Vídeos do YouTube da Faculdade Irecê"
+              className="fai-teal-gradient-bar soft-card-shadow overflow-hidden rounded-[22px] border border-white/14 text-[#FAFCFC]"
+            >
+              <div className="relative aspect-video w-full bg-[#042927]">
+                <iframe
+                  key={`${activeMedia.videoId}-${videoInView ? 'auto' : 'idle'}`}
+                  src={`https://www.youtube.com/embed/${activeMedia.videoId}?rel=0&modestbranding=1&playsinline=1${
+                    videoInView ? '&autoplay=1&mute=1' : ''
+                  }`}
+                  title={activeMedia.title}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
               </div>
-              <div className="hidden sm:flex items-center gap-[3px] h-7 px-1" aria-hidden="true">
-                {[0.45, 0.9, 0.65, 1, 0.5, 0.85, 0.4, 0.72, 0.55, 0.35].map((scale, i) => (
-                  <span
-                    key={i}
-                    className={`animate-eq-bar w-[2.5px] rounded-full ${
-                      i < 4 ? 'bg-[#EE6E45]' : 'bg-[#8BD4D0]'
-                    }`}
-                    style={{
-                      height: `${Math.round(scale * 22)}px`,
-                      animationDelay: `${i * 0.12}s`,
-                    }}
-                  />
-                ))}
+
+              <div className="flex items-center justify-end gap-1.5 px-3.5 py-2">
+                <button
+                  type="button"
+                  onClick={handlePrevMedia}
+                  aria-label="Vídeo anterior"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCycleMedia}
+                  aria-label="Próximo vídeo"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EE6E45] text-white transition-colors hover:bg-[#D9572F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFCFC]"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleCycleMedia}
-                aria-label="Alternar destaque"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+            </section>
 
-            {/* Horizontal Institutional Banners Area */}
-            <BannerCarousel onSelectBanner={(banner) => setSelectedBanner(banner)} />
-
-            {/* Compact Newsletter / WhatsApp Alert Strip */}
-            <form
-              onSubmit={handleNewsletterSubmit}
-              className="soft-card-shadow flex items-center gap-3 rounded-[22px] bg-[#FAFCFC] p-3 pl-4"
+            {/* Editais e Novidades — Direct link to Instagram Channel */}
+            <a
+              href="https://www.instagram.com/channel/AbaYDNbJw6ezid38/"
+              target="_blank"
+              rel="noreferrer"
+              className="group soft-card-shadow flex items-center gap-3 rounded-[22px] bg-[#FAFCFC] p-3 pl-4 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45]"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#E3F2F1] text-[#0D827D]">
                 <Send className="w-4 h-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <label htmlFor="fai-alert" className="block text-[13px] font-semibold text-[#0A2625] truncate">
-                  {newsletterSent ? 'Recebido com sucesso' : 'Editais e Novidades'}
-                </label>
-                <input
-                  id="fai-alert"
-                  type="text"
-                  value={newsletterContact}
-                  onChange={(e) => setNewsletterContact(e.target.value)}
-                  placeholder="Seu WhatsApp ou e-mail"
-                  className="mt-0.5 w-full bg-transparent text-[11.5px] text-[#2B4645] placeholder:text-[#6B8584] focus:outline-none"
-                />
+                <p className="text-[13px] font-bold text-[#0A2625] truncate">
+                  Editais e Novidades
+                </p>
+                <p className="mt-0.5 text-[11.5px] text-[#4E6766] truncate">
+                  Canal oficial no Instagram
+                </p>
               </div>
-              <button
-                type="submit"
-                className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[#EE6E45] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#D9572F] whitespace-nowrap"
-              >
-                <span>{newsletterSent ? 'Pronto' : 'Receber'}</span>
-                {newsletterSent ? <Check className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
-            </form>
+              <span className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[#EE6E45] px-4 py-2 text-[12px] font-semibold text-white transition-colors group-hover:bg-[#D9572F] whitespace-nowrap">
+                <span>Acessar</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </a>
 
             {/* Bottom 4-Up Shorts & TikTok Grid */}
             <VideosSection onSelectVideo={(video) => setSelectedVideo(video)} />
