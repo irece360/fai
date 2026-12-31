@@ -7,6 +7,7 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  GraduationCap,
   Mail,
   MapPin,
   Phone,
@@ -15,10 +16,13 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ADMISSION_DOCS,
+  ADMISSION_METHODS,
   BannerItem,
   COURSES,
   CourseArea,
   CourseItem,
+  FAI_ABOUT_GALLERY,
   FAI_INSTITUTIONAL,
   VideoItem,
   WHATSAPP_DEPARTMENTS,
@@ -112,22 +116,25 @@ const SheetShell: React.FC<SheetShellProps> = ({
   );
 };
 
-const CourseImageSlider: React.FC<{ course: CourseItem }> = ({ course }) => {
+const ImageSlider: React.FC<{
+  images: string[];
+  altPrefix: string;
+  resetKey: string;
+}> = ({ images, altPrefix, resetKey }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
-  const slides = course.gallery.slice(0, 5);
 
   useEffect(() => {
     setActiveSlide(0);
     if (scrollRef.current) {
       scrollRef.current.scrollTo({ left: 0, behavior: 'auto' });
     }
-  }, [course.id]);
+  }, [resetKey]);
 
   const goTo = (index: number) => {
     const el = scrollRef.current;
-    if (!el) return;
-    const bounded = (index + slides.length) % slides.length;
+    if (!el || images.length === 0) return;
+    const bounded = (index + images.length) % images.length;
     el.scrollTo({ left: bounded * el.clientWidth, behavior: 'smooth' });
     setActiveSlide(bounded);
   };
@@ -136,10 +143,12 @@ const CourseImageSlider: React.FC<{ course: CourseItem }> = ({ course }) => {
     const el = scrollRef.current;
     if (!el || el.clientWidth === 0) return;
     const next = Math.round(el.scrollLeft / el.clientWidth);
-    if (next !== activeSlide && next >= 0 && next < slides.length) {
+    if (next !== activeSlide && next >= 0 && next < images.length) {
       setActiveSlide(next);
     }
   };
+
+  const compactDots = images.length > 8;
 
   return (
     <div className="space-y-2">
@@ -149,15 +158,16 @@ const CourseImageSlider: React.FC<{ course: CourseItem }> = ({ course }) => {
           onScroll={handleScroll}
           className="no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
         >
-          {slides.map((imgUrl, idx) => (
+          {images.map((imgUrl, idx) => (
             <div
-              key={`${course.id}-slide-${idx}`}
+              key={`${resetKey}-slide-${idx}`}
               className="relative aspect-[2/1] w-full shrink-0 snap-center overflow-hidden bg-[#063A38]"
             >
               <img
                 src={imgUrl}
-                alt={`${course.name} — imagem ${idx + 1} de ${slides.length}`}
+                alt={`${altPrefix} — imagem ${idx + 1} de ${images.length}`}
                 referrerPolicy="no-referrer"
+                loading={idx === 0 ? 'eager' : 'lazy'}
                 className="h-full w-full object-cover object-center"
               />
             </div>
@@ -165,7 +175,7 @@ const CourseImageSlider: React.FC<{ course: CourseItem }> = ({ course }) => {
         </div>
 
         <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-full bg-[#042927]/70 px-2.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-white backdrop-blur-xs">
-          {activeSlide + 1} / {slides.length}
+          {activeSlide + 1} / {images.length}
         </span>
 
         <button
@@ -188,20 +198,26 @@ const CourseImageSlider: React.FC<{ course: CourseItem }> = ({ course }) => {
       </div>
 
       <div
-        className="flex items-center justify-center gap-1.5"
+        className={`flex items-center ${compactDots ? 'justify-start overflow-x-auto no-scrollbar gap-1 px-1' : 'justify-center gap-1.5'}`}
         role="tablist"
-        aria-label={`Imagens de ${course.name}`}
+        aria-label={`Imagens de ${altPrefix}`}
       >
-        {slides.map((_, idx) => (
+        {images.map((_, idx) => (
           <button
-            key={`${course.id}-dot-${idx}`}
+            key={`${resetKey}-dot-${idx}`}
             type="button"
             role="tab"
             aria-selected={idx === activeSlide}
-            aria-label={`Ver imagem ${idx + 1} de ${slides.length}`}
+            aria-label={`Ver imagem ${idx + 1} de ${images.length}`}
             onClick={() => goTo(idx)}
-            className={`h-1 rounded-full transition-all duration-200 ${
-              idx === activeSlide ? 'w-6 bg-[#0D827D]' : 'w-3 bg-[#0D827D]/25 hover:bg-[#0D827D]/50'
+            className={`shrink-0 rounded-full transition-all duration-200 ${
+              compactDots
+                ? idx === activeSlide
+                  ? 'h-1.5 w-4 bg-[#0D827D]'
+                  : 'h-1.5 w-1.5 bg-[#0D827D]/25 hover:bg-[#0D827D]/50'
+                : idx === activeSlide
+                ? 'h-1 w-6 bg-[#0D827D]'
+                : 'h-1 w-3 bg-[#0D827D]/25 hover:bg-[#0D827D]/50'
             }`}
           />
         ))}
@@ -256,7 +272,11 @@ export const CoursesModal: React.FC<{
         {selected ? (
           <div className="space-y-3.5">
             {/* 5-image slide positioned at top of course detail view (20% shorter) */}
-            <CourseImageSlider course={selected} />
+            <ImageSlider
+              images={selected.gallery.slice(0, 5)}
+              altPrefix={selected.name}
+              resetKey={selected.id}
+            />
 
             <div className="space-y-4 rounded-[22px] bg-[#FAFCFC] p-5 soft-card-shadow">
               <div>
@@ -428,6 +448,13 @@ export const AboutModal: React.FC<{
       subtitle="Referência em ensino superior no centro-norte baiano"
     >
       <div className="space-y-4">
+        {/* 20-image slide at top of About modal matching individual course detail view */}
+        <ImageSlider
+          images={FAI_ABOUT_GALLERY}
+          altPrefix="Faculdade Irecê"
+          resetKey={open ? 'about-open' : 'about-closed'}
+        />
+
         <div className="fai-teal-gradient rounded-[22px] p-5 text-[#FAFCFC]">
           <div className="flex items-center gap-3">
             <FaiLogoMark className="w-9 h-9" />
@@ -703,5 +730,91 @@ export const EmbeddedPageModal: React.FC<{
     </SheetShell>
   );
 };
+
+/* ---------------- Admission Modal (Como Ingressar) ---------------- */
+export const AdmissionModal: React.FC<{
+  open: boolean;
+  onClose: () => void;
+}> = ({ open, onClose }) => (
+  <SheetShell
+    open={open}
+    onClose={onClose}
+    title="Como Ingressar na FAI"
+    subtitle="Escolha a melhor forma de começar sua graduação"
+  >
+    <div className="space-y-3.5">
+      {ADMISSION_METHODS.map((method) => (
+        <div
+          key={method.id}
+          className="space-y-3 rounded-[20px] bg-[#FAFCFC] p-4 soft-btn-shadow"
+        >
+          <div className="space-y-1">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wide text-[#EE6E45]">
+              {method.tag}
+            </span>
+            <h4 className="font-display text-[19px] font-bold leading-tight text-[#0A2625]">
+              {method.title}
+            </h4>
+            <p className="text-[12.5px] leading-relaxed text-[#4E6766]">
+              {method.description}
+            </p>
+          </div>
+
+          <ul className="space-y-1.5">
+            {method.highlights.map((item) => (
+              <li key={item} className="flex items-center gap-2 text-[12px] text-[#0A2625]">
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0D827D]/14 text-[#0D827D]">
+                  <Check className="w-2.5 h-2.5" strokeWidth={2.8} />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={buildWhatsappUrl(FAI_INSTITUTIONAL.whatsappMain, method.whatsappMessage)}
+            target="_blank"
+            rel="noreferrer"
+            className="fai-teal-gradient flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[12.5px] font-semibold text-[#FAFCFC] transition-opacity hover:opacity-95"
+          >
+            <WhatsAppGlyph className="w-3.5 h-3.5 text-[#EE6E45]" />
+            <span>{method.ctaLabel}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      ))}
+
+      <div className="space-y-2.5 rounded-[20px] bg-[#E2EEED] p-4">
+        <div className="flex items-center gap-2 text-[#07524F]">
+          <GraduationCap className="w-4 h-4 shrink-0" />
+          <p className="text-[12.5px] font-bold">Documentos para matrícula</p>
+        </div>
+        <ul className="space-y-1.5">
+          {ADMISSION_DOCS.map((doc) => (
+            <li key={doc} className="flex items-start gap-2 text-[12px] text-[#2D4746]">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D827D]" aria-hidden="true" />
+              <span>{doc}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <a
+        href={buildWhatsappUrl(
+          FAI_INSTITUTIONAL.whatsappMain,
+          'Olá! Gostaria de falar com a equipe de matrículas da Faculdade Irecê.'
+        )}
+        target="_blank"
+        rel="noreferrer"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#EE6E45] px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#D9572F]"
+      >
+        <WhatsAppGlyph className="w-4 h-4" />
+        <span>Falar com a equipe de matrículas</span>
+        <ArrowRight className="w-4 h-4" />
+      </a>
+    </div>
+  </SheetShell>
+);
+
 
 

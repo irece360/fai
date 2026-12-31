@@ -556,6 +556,106 @@ export const VIDEOS: VideoItem[] = [
   },
 ];
 
+export const FAI_ABOUT_GALLERY: string[] = [
+  'https://faifaculdade.com.br/wp-content/uploads/2026/05/capa-FAI_inst-scaled.jpeg',
+  'https://faifaculdade.com.br/wp-content/uploads/2025/12/youtube-1920x1080-1.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/03/1-2.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/03/2-2.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/03/3-2.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/03/4-1.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/03/5-1.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/direito2.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/veterinaria.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2026/10/capa-de-video-odonto.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/psicologia.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/enfermagem.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/farmacia-1.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-BIO.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/fisioterapia-1.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/nutricao.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-de-video-FONO.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2026/11/capa-de-video-TO.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/agronomia.png',
+  'https://faifaculdade.com.br/wp-content/uploads/2023/05/civil.png',
+];
+
+export interface AdmissionMethod {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  highlights: string[];
+  ctaLabel: string;
+  whatsappMessage: string;
+}
+
+export const ADMISSION_METHODS: AdmissionMethod[] = [
+  {
+    id: 'vestibular',
+    tag: 'Processo Seletivo 2027.1',
+    title: 'Vestibular Online',
+    description:
+      'Faça sua prova de onde estiver, com inscrição rápida e resultado ágil para garantir sua vaga.',
+    highlights: [
+      'Prova Online',
+      'Condições especiais para ingressantes',
+      '16 cursos de graduação',
+    ],
+    ctaLabel: 'Inscrever-se pelo WhatsApp',
+    whatsappMessage: 'Olá! Quero me inscrever no Vestibular Online 2027.1 da Faculdade Irecê.',
+  },
+  {
+    id: 'enem',
+    tag: 'Até 60% de bolsa',
+    title: 'Nota do ENEM',
+    description:
+      'Sua média de 2010 a 2025 te garante matrícula rápida sem nova prova e com descontos conforme seu desempenho.',
+    highlights: [
+      'Edições de 2010 a 2025',
+      'Sem necessidade de nova prova',
+      'Análise rápida pelo WhatsApp',
+    ],
+    ctaLabel: 'Avaliar minha nota',
+    whatsappMessage: 'Olá! Quero usar minha nota do ENEM para ingressar na Faculdade Irecê.',
+  },
+  {
+    id: 'transferencia',
+    tag: 'Aproveitamento de disciplinas',
+    title: 'Transferência Externa',
+    description:
+      'Venha para a estrutura de clínicas-escola e laboratórios da FAI aproveitando disciplinas já cursadas.',
+    highlights: [
+      'Análise de histórico escolar',
+      'Dispensa de matérias compatíveis',
+      'Apoio da coordenação do curso',
+    ],
+    ctaLabel: 'Solicitar transferência',
+    whatsappMessage: 'Olá! Tenho interesse em transferência externa para a Faculdade Irecê.',
+  },
+  {
+    id: 'diploma',
+    tag: 'Segunda Graduação',
+    title: 'Portador de Diploma',
+    description:
+      'Já concluiu um curso superior? Ingresse sem vestibular para ampliar sua atuação profissional.',
+    highlights: [
+      'Dispensa de vestibular',
+      'Possibilidade de dispensa de disciplinas',
+      'Condições especiais de matrícula',
+    ],
+    ctaLabel: 'Quero segunda graduação',
+    whatsappMessage: 'Olá! Sou portador de diploma e quero iniciar uma segunda graduação na FAI.',
+  },
+];
+
+export const ADMISSION_DOCS: string[] = [
+  'RG e CPF',
+  'Comprovante de residência atualizado',
+  'Certidão de nascimento ou casamento',
+  'Histórico e certificado do Ensino Médio (ou diploma superior)',
+  'Boletim do ENEM (para ingresso pela nota) ou histórico acadêmico (transferência)',
+];
+
 export function buildWhatsappUrl(phone: string, message: string): string {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }

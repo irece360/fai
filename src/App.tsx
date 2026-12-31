@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
-  Globe,
   GraduationCap,
   Send,
   UserRound,
@@ -28,6 +27,7 @@ import { VideosSection } from './components/VideosSection';
 import { CleanYouTubePlayer } from './components/CleanYouTubePlayer';
 import {
   AboutModal,
+  AdmissionModal,
   BannerDetailModal,
   CoursesModal,
   EmbeddedPageConfig,
@@ -54,6 +54,7 @@ export default function App() {
   const [coursesOpen, setCoursesOpen] = useState(false);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [admissionOpen, setAdmissionOpen] = useState(false);
   const [embeddedPage, setEmbeddedPage] = useState<EmbeddedPageConfig | null>(null);
   const [selectedBanner, setSelectedBanner] = useState<BannerItem | null>(null);
   const [mediaIndex, setMediaIndex] = useState(0);
@@ -143,15 +144,14 @@ export default function App() {
                   <UserRound className="w-3 h-3 text-[#0D827D] shrink-0" />
                   <span>Sobre</span>
                 </button>
-                <a
-                  href={FAI_INSTITUTIONAL.website}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setAdmissionOpen(true)}
                   className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#EE6E45] px-2 text-[10px] font-semibold text-white transition-colors hover:bg-[#D9572F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFCFC] whitespace-nowrap"
                 >
-                  <Globe className="w-3 h-3 shrink-0" />
-                  <span>Site</span>
-                </a>
+                  <GraduationCap className="w-3 h-3 shrink-0" />
+                  <span>Como Ingressar</span>
+                </button>
               </div>
             </div>
 
@@ -390,6 +390,7 @@ export default function App() {
       <CoursesModal open={coursesOpen} onClose={() => setCoursesOpen(false)} />
       <WhatsappModal open={whatsappOpen} onClose={() => setWhatsappOpen(false)} />
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <AdmissionModal open={admissionOpen} onClose={() => setAdmissionOpen(false)} />
       <EmbeddedPageModal page={embeddedPage} onClose={() => setEmbeddedPage(null)} />
       <BannerDetailModal
         banner={selectedBanner}
