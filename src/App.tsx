@@ -115,9 +115,9 @@ export default function App() {
 
           {/* Profile Section: Circular Avatar overlapping bottom of background by EXACTLY 50% (48px of 96px) */}
           <section className="relative flow-root px-4">
-            <div className="flex items-end gap-2.5">
+            <div className="relative z-10 -mt-[48px] flex items-center gap-2.5">
               {/* 100% rounded circular profile image positioned on the left */}
-              <div className="relative z-10 -mt-[48px] h-[96px] w-[96px] shrink-0 overflow-hidden rounded-full border-[4px] border-[#FAFCFC] bg-[#0D827D] soft-card-shadow">
+              <div className="h-[96px] w-[96px] shrink-0 overflow-hidden rounded-full border-[4px] border-[#FAFCFC] bg-[#0D827D] soft-card-shadow">
                 <img
                   src="https://i.imgur.com/1LHvIdm.jpeg"
                   alt="Imagem de perfil da Faculdade Irecê"
@@ -126,52 +126,69 @@ export default function App() {
                 />
               </div>
 
-              {/* Compact action buttons aligned left right in front of the profile image */}
-              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-start gap-1.5 pb-1.5">
-                <button
-                  type="button"
-                  onClick={() => setWhatsappOpen(true)}
-                  className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#053A38]/88 px-2 text-[10px] font-semibold text-[#FAFCFC] transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
+              {/* Sculpted identity tab blending into the page background and curving seamlessly from the bottom-right of the banner */}
+              <div className="relative -mr-4 min-w-0 flex-1">
+                {/* Concave fillet curve bridging the banner right edge down into the sculpted tab */}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-[24px] right-0 h-[24px] w-[24px] text-[#0A706B]"
                 >
-                  <WhatsAppGlyph className="w-3 h-3 text-[#EE6E45] shrink-0" />
-                  <span>Contato</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAboutOpen(true)}
-                  className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#FAFCFC] px-2 text-[10px] font-semibold text-[#07524F] transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
-                >
-                  <UserRound className="w-3 h-3 text-[#0D827D] shrink-0" />
-                  <span>Sobre</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAdmissionOpen(true)}
-                  className="soft-btn-shadow flex h-[28px] items-center gap-1 rounded-full bg-[#EE6E45] px-2 text-[10px] font-semibold text-white transition-colors hover:bg-[#D9572F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFCFC] whitespace-nowrap"
-                >
-                  <GraduationCap className="w-3 h-3 shrink-0" />
-                  <span>Como Ingressar</span>
-                </button>
+                  <path d="M24 0V24H0C13.255 24 24 13.255 24 0Z" fill="currentColor" fillOpacity="0.96" />
+                  <path
+                    d="M24 0C24 13.255 13.255 24 0 24"
+                    stroke="rgba(255,255,255,0.28)"
+                    strokeWidth="1.5"
+                  />
+                </svg>
+
+                <div className="rounded-tl-[24px] rounded-bl-[24px] border-t-[1.5px] border-l-[1.5px] border-white/28 bg-gradient-to-b from-[#0A706B]/96 via-[#0D827D]/95 to-[#0D827D]/0 py-2.5 pl-4 pr-5 space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <h1 className="font-display text-[20px] sm:text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-[#FFFFFF] truncate">
+                      {FAI_INSTITUTIONAL.name}
+                    </h1>
+                    <span
+                      className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#EE6E45] text-white shadow-xs"
+                      title="Perfil Institucional Verificado"
+                      aria-label="Perfil oficial verificado"
+                    >
+                      <Check className="w-2.5 h-2.5" strokeWidth={3.2} />
+                    </span>
+                  </div>
+                  <p className="text-[10px] sm:text-[10.5px] font-bold tracking-[0.03em] leading-[1.28] text-[#E2F7F5] uppercase">
+                    {FAI_INSTITUTIONAL.bio}
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Identity Block */}
-            <div className="mt-3 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-[32px] sm:text-[34px] font-bold leading-[1.08] tracking-[-0.02em] text-[#FFFFFF] text-balance drop-shadow-xs">
-                  {FAI_INSTITUTIONAL.name}
-                </h1>
-                <span
-                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EE6E45] text-white shadow-xs"
-                  title="Perfil Institucional Verificado"
-                  aria-label="Perfil oficial verificado"
-                >
-                  <Check className="w-3.5 h-3.5" strokeWidth={3} />
-                </span>
-              </div>
-              <p className="max-w-[310px] text-[13.5px] font-bold tracking-[0.03em] leading-[1.4] text-[#EFFAF9] uppercase">
-                {FAI_INSTITUTIONAL.bio}
-              </p>
+            {/* Action buttons moved to the row below the avatar */}
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setWhatsappOpen(true)}
+                className="soft-btn-shadow flex h-[34px] items-center gap-1.5 rounded-full bg-[#053A38]/88 px-3.5 text-[11.5px] font-semibold text-[#FAFCFC] transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
+              >
+                <WhatsAppGlyph className="w-3.5 h-3.5 text-[#EE6E45] shrink-0" />
+                <span>Contato</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAboutOpen(true)}
+                className="soft-btn-shadow flex h-[34px] items-center gap-1.5 rounded-full bg-[#FAFCFC] px-3.5 text-[11.5px] font-semibold text-[#07524F] transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE6E45] whitespace-nowrap"
+              >
+                <UserRound className="w-3.5 h-3.5 text-[#0D827D] shrink-0" />
+                <span>Sobre</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdmissionOpen(true)}
+                className="soft-btn-shadow flex h-[34px] items-center gap-1.5 rounded-full bg-[#EE6E45] px-3.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#D9572F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFCFC] whitespace-nowrap"
+              >
+                <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                <span>Como Ingressar</span>
+              </button>
             </div>
 
             {/* Horizontal Institutional Banners Area moved here from below */}
