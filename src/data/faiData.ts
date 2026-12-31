@@ -372,6 +372,41 @@ export const FEATURED_MEDIA_TRACKS = [
   },
 ];
 
+export const PRACTICE_PLAYLIST_ID = 'PL5lSev_rvCitMWwC8naDAmr7IkggrLben';
+export const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@faculdadeirece';
+
+export const PRACTICE_PLAYLIST_VIDEOS = [
+  {
+    id: '54f8df-jW7g',
+    title: 'Administração — Aula Prática',
+  },
+  {
+    id: 'mu6-y47_11E',
+    title: 'Fisioterapia — Aula Prática',
+  },
+  {
+    id: '9T3FJKX1jCI',
+    title: 'Nutrição — Aula Prática',
+  },
+] as const;
+
+export const EVENTS_PLAYLIST_ID = 'PL5lSev_rvCitwO5fAnv5GrDVnhuzvhwqN';
+
+export const EVENTS_PLAYLIST_VIDEOS = [
+  {
+    id: 'JhcGtqAWPOw',
+    title: 'Lançamento do Curso de Odontologia',
+  },
+  {
+    id: 'vSTs5xS2Tfk',
+    title: 'VII Jornada Jurídica da FAI',
+  },
+  {
+    id: 'DrDfns9pZR4',
+    title: 'FERNACC 2026',
+  },
+] as const;
+
 export const VIDEOS: VideoItem[] = [
   {
     id: 'vid-pratica-yt',
@@ -382,62 +417,10 @@ export const VIDEOS: VideoItem[] = [
     duration: 'Playlist',
     views: 'YouTube',
     handle: '@faculdadeirece',
-    url: 'https://www.youtube.com/playlist?list=PL5lSev_rvCitMWwC8naDAmr7IkggrLben',
-    youtubePlaylistId: 'PL5lSev_rvCitMWwC8naDAmr7IkggrLben',
+    url: `https://www.youtube.com/playlist?list=${PRACTICE_PLAYLIST_ID}`,
+    youtubePlaylistId: PRACTICE_PLAYLIST_ID,
     palette: 'coral',
     motif: 'student',
-  },
-  {
-    id: 'vid-odonto',
-    title: 'Clínica de Odontologia',
-    subtitle: 'Bastidores da aula prática supervisionada',
-    platform: 'tiktok',
-    category: 'pratica',
-    duration: '0:44',
-    views: '9,8 mil',
-    handle: '@faifaculdade',
-    url: 'https://www.tiktok.com/@faifaculdade',
-    palette: 'emerald',
-    motif: 'health',
-  },
-  {
-    id: 'vid-agro',
-    title: 'Agronomia em campo',
-    subtitle: 'Tecnologia e irrigação na prática',
-    platform: 'shorts',
-    category: 'pratica',
-    duration: '0:58',
-    views: '11,5 mil',
-    handle: '@faculdadeirece',
-    url: 'https://www.youtube.com/@faculdadeirece/shorts',
-    palette: 'sand',
-    motif: 'engineering',
-  },
-  {
-    id: 'vid-campus',
-    title: 'Semana Acadêmica FAI',
-    subtitle: 'Palestras, oficinas e integração no campus',
-    platform: 'shorts',
-    category: 'evento',
-    duration: '0:52',
-    views: '14,2 mil',
-    handle: '@faculdadeirece',
-    url: 'https://www.youtube.com/@faculdadeirece/shorts',
-    palette: 'forest',
-    motif: 'campus',
-  },
-  {
-    id: 'vid-vet',
-    title: 'Feira & Mostra de Cursos',
-    subtitle: 'Vivências e atividades abertas à comunidade',
-    platform: 'tiktok',
-    category: 'evento',
-    duration: '0:39',
-    views: '18,4 mil',
-    handle: '@faifaculdade',
-    url: 'https://www.tiktok.com/@faifaculdade',
-    palette: 'coral',
-    motif: 'vet',
   },
 ];
 

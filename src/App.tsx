@@ -16,7 +16,6 @@ import {
   BannerItem,
   FAI_INSTITUTIONAL,
   FEATURED_MEDIA_TRACKS,
-  VideoItem,
 } from './data/faiData';
 import {
   HexagonalGridPeeks,
@@ -26,11 +25,11 @@ import {
 import { SocialDock } from './components/SocialDock';
 import { BannerCarousel } from './components/BannerCarousel';
 import { VideosSection } from './components/VideosSection';
+import { CleanYouTubePlayer } from './components/CleanYouTubePlayer';
 import {
   AboutModal,
   BannerDetailModal,
   CoursesModal,
-  VideoModal,
   WhatsappModal,
 } from './components/Modals';
 
@@ -38,7 +37,6 @@ export default function App() {
   const [coursesOpen, setCoursesOpen] = useState(false);
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
   const [selectedBanner, setSelectedBanner] = useState<BannerItem | null>(null);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [videoInView, setVideoInView] = useState(false);
@@ -298,19 +296,13 @@ export default function App() {
               aria-label="Vídeos do YouTube da Faculdade Irecê"
               className="fai-teal-gradient-bar soft-card-shadow overflow-hidden rounded-[22px] border border-white/14 text-[#FAFCFC]"
             >
-              <div className="relative aspect-video w-full bg-[#042927]">
-                <iframe
-                  key={`${activeMedia.videoId}-${videoInView ? 'auto' : 'idle'}`}
-                  src={`https://www.youtube.com/embed/${activeMedia.videoId}?rel=0&modestbranding=1&playsinline=1${
-                    videoInView ? '&autoplay=1&mute=1' : ''
-                  }`}
-                  title={activeMedia.title}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
-              </div>
+              <CleanYouTubePlayer
+                key={activeMedia.videoId}
+                videoId={activeMedia.videoId}
+                title={activeMedia.title}
+                autoPlayMuted={videoInView}
+                className="aspect-video w-full"
+              />
 
               <div className="flex items-center justify-end gap-1.5 px-3.5 py-2">
                 <button
@@ -356,8 +348,8 @@ export default function App() {
               </span>
             </a>
 
-            {/* Bottom 4-Up Shorts & TikTok Grid */}
-            <VideosSection onSelectVideo={(video) => setSelectedVideo(video)} />
+            {/* Shorts-height YouTube Playlist Carousel */}
+            <VideosSection />
 
             {/* Quiet Institutional Footer */}
             <footer className="pt-2 text-center text-[11.5px] text-[#D2EFED]">
@@ -381,7 +373,6 @@ export default function App() {
       <CoursesModal open={coursesOpen} onClose={() => setCoursesOpen(false)} />
       <WhatsappModal open={whatsappOpen} onClose={() => setWhatsappOpen(false)} />
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
-      <VideoModal video={selectedVideo} onClose={() => setSelectedVideo(null)} />
       <BannerDetailModal
         banner={selectedBanner}
         onClose={() => setSelectedBanner(null)}
