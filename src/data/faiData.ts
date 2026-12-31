@@ -66,11 +66,11 @@ export const FAI_INSTITUTIONAL = {
   sealText: 'Nota 4\nno MEC',
   address: 'Rua Rio Iguaçu, nº 397 — Recanto das Árvores, Irecê - BA · CEP 44900-000',
   phone: '(74) 3641-8000',
-  whatsappMain: '5574999043106',
-  whatsappAlt: '5574999320795',
+  whatsappMain: '5574999316209',
+  whatsappAlt: '5574998067813',
   email: 'faleconosco@faifaculdade.com.br',
   website: 'https://faifaculdade.com.br/',
-  portalUrl: 'https://faifaculdade.com.br/',
+  portalUrl: 'https://fai.jacad.com.br/academico/aluno-v2/login',
   hours: 'Segunda a sexta, 08h às 21h · Sábado, 08h às 12h',
 };
 
@@ -100,8 +100,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     id: 'whatsapp',
     label: 'WhatsApp',
-    handle: '(74) 99904-3106',
-    url: 'https://wa.me/5574999043106?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20os%20cursos%20da%20Faculdade%20Irec%C3%AA.',
+    handle: '(74) 99931-6209',
+    url: 'https://wa.me/5574999316209?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20os%20cursos%20da%20Faculdade%20Irec%C3%AA.',
     kind: 'whatsapp',
   },
   {
@@ -125,28 +125,28 @@ export const WHATSAPP_DEPARTMENTS: WhatsappDepartment[] = [
     id: 'vestibular',
     name: 'Vestibular e Matrículas',
     subtitle: 'Inscrições, ENEM, bolsas e transferência',
-    phone: '5574999043106',
+    phone: '5574999316209',
     message: 'Olá! Quero informações sobre o Vestibular e matrículas na Faculdade Irecê.',
   },
   {
     id: 'secretaria',
     name: 'Secretaria Acadêmica',
     subtitle: 'Documentos, histórico, declarações e diplomas',
-    phone: '5574999320795',
+    phone: '5574998067813',
     message: 'Olá! Preciso de atendimento na Secretaria Acadêmica da FAI.',
   },
   {
     id: 'financeiro',
     name: 'Atendimento Financeiro',
     subtitle: 'Boletos, negociação e financiamento estudantil',
-    phone: '5574999043106',
+    phone: '5574998067813',
     message: 'Olá! Gostaria de falar com o setor financeiro da Faculdade Irecê.',
   },
   {
     id: 'pos',
     name: 'Pós-Graduação e Extensão',
     subtitle: 'Especializações presenciais e híbridas',
-    phone: '5574999320795',
+    phone: '5574999316209',
     message: 'Olá! Quero saber mais sobre os cursos de Pós-Graduação da FAI.',
   },
 ];
