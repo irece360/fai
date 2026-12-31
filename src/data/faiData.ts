@@ -319,13 +319,13 @@ export const BANNERS: BannerItem[] = [
     ctaAction: 'whatsapp',
     whatsappPreset: 'Olá! Quero me inscrever no Vestibular Online 2027.1 da FAI.',
     theme: 'forest',
-    highlights: ['Prova online ou presencial', 'Condições especiais para ingressantes', '16 cursos de graduação'],
+    highlights: ['Prova Online', 'Condições especiais para ingressantes', '16 cursos de graduação'],
   },
   {
     id: 'enem',
     eyebrow: 'Ingresso Direto',
-    title: 'Sua nota do ENEM vale vaga',
-    subtitle: 'Aproveite seu desempenho nas edições recentes e garanta matrícula rápida sem nova prova.',
+    title: 'Até 60% de bolsa com ENEM',
+    subtitle: 'Sua média de 2010 a 2025 te garante matrícula rápida sem nova prova.',
     ctaLabel: 'Avaliar nota',
     ctaAction: 'whatsapp',
     whatsappPreset: 'Olá! Gostaria de usar minha nota do ENEM para ingressar na Faculdade Irecê.',
@@ -342,16 +342,6 @@ export const BANNERS: BannerItem[] = [
     whatsappPreset: 'Olá! Tenho interesse em transferência externa ou segunda graduação na FAI.',
     theme: 'emerald',
     highlights: ['Dispensa de disciplinas compatíveis', 'Clínicas-escola e laboratórios', 'Apoio da coordenação'],
-  },
-  {
-    id: 'pos-graduacao',
-    eyebrow: 'Educação Continuada',
-    title: 'Pós-Graduação e Extensão',
-    subtitle: 'Especializações voltadas à saúde, direito, gestão e agronegócio para acelerar sua carreira.',
-    ctaLabel: 'Ver cursos',
-    ctaAction: 'courses',
-    theme: 'sand',
-    highlights: ['Aulas presenciais e híbridas', 'Professores especialistas e mestres', 'Certificação reconhecida'],
   },
 ];
 
